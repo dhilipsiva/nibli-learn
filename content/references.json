@@ -1,6 +1,6 @@
 {
-  "schema": 4,
-  "version": 4,
+  "schema": 5,
+  "version": 5,
   "entries": [
     {
       "id": "derivable",
@@ -2541,6 +2541,285 @@
         {
           "label": "Pinned public implementation",
           "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-session/src/lib.rs"
+        }
+      ]
+    },
+    {
+      "id": "studio-policy-joins",
+      "title": "Permission joins and protected conclusions",
+      "category": "studio",
+      "body": "A permission rule should name the actor, request, object and purpose it actually governs. In the fictional archive, approvals identify a request, and the request record carries its actor and purpose. Sharing the same ledger does not make two requests interchangeable. Protecting the decision predicate prevents direct assertion of the conclusion; it does not authenticate evidence writers or certify the rule. Test wrong actor, wrong request and wrong purpose separately.",
+      "examples": [],
+      "related": [
+        "variables",
+        "compile-admission"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-policy-bases",
+      "title": "Alternative bases, withdrawal and exceptions",
+      "category": "studio",
+      "body": "An explicit consent-withdrawal record can defeat a consent rule without defeating every other rule for the overall decision. Inspect all admitted alternatives and their scopes. Source withdrawal is different: it removes one retained support and does not itself assert that a policy-relevant event occurred. A scoped positive exception can feed a stratified rule; mutually negative defaults can instead create a refused cycle. Insertion order does not supply an unmodeled policy priority.",
+      "examples": [],
+      "related": [
+        "revision",
+        "stratification"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-reviewed-absence",
+      "title": "Review scope before using absence",
+      "category": "studio",
+      "body": "An application can require positive evidence that a bounded register was reviewed before allowing an absence-based conclusion. That marker is supplied evidence, not a completeness theorem produced by the reasoner. Its scope, author, revision and expiry must be managed. When correcting a blocker or late exposure, invalidate any stale completeness marker too. Otherwise removal of evidence can make an old absence condition true again.",
+      "examples": [],
+      "related": [
+        "negation",
+        "closed-domain",
+        "review-state-contract"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-duties-performance",
+      "title": "Duties, tasks and performed work",
+      "category": "studio",
+      "body": "An obligation identifies what ought to occur within the represented policy; a task record identifies work and scope; a completion record asserts acknowledged performance. These are separate claims. A deontic predicate does not become an unmarked occurrence simply because its duty is supported. Conditional obligations need their triggering evidence represented within supported forms, and the trigger must remain scoped to the same person, request or episode. Rights and duties are not automatically paired unless their relationship is explicitly modeled.",
+      "examples": [],
+      "related": [
+        "tense-deontics",
+        "events-modifiers",
+        "agent-action-boundaries"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-policy-maintenance",
+      "title": "Acquiring and maintaining the policy",
+      "category": "studio",
+      "body": "Budget interpretation, representation, source acquisition, independent review, recurring updates and regression work. A tiny rule edit may invalidate many previous approvals. Maintain an inventory of affected decisions, evidence owners and correction events; retain counterexamples for overly broad rules, cross-case joins, missing reviews and independent bases. The cost worksheet estimates declared assumptions. Measure actual review throughput separately and revise the assumptions when observations disagree.",
+      "examples": [],
+      "related": [
+        "integration-cost-model",
+        "review-capacity"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-evidence-scope",
+      "title": "Person, episode and assessment scope",
+      "category": "studio",
+      "body": "The fictional screen binds an assessment to one person and episode. Both exposure premises repeat those identities. The mechanism premises repeat one mechanism identity. A generated witness retains dependencies on its rule inputs but is not a patient identifier or an external task ID. Source mappings, case boundaries and typed identity remain application responsibilities. Challenge the model with another person, another episode, an unrelated assessment and an omitted exposure.",
+      "examples": [],
+      "related": [
+        "variables",
+        "build-witness-dependencies",
+        "api-application-provenance"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-exposure-evidence",
+      "title": "Exposure evidence and related events",
+      "category": "studio",
+      "body": "A general mechanism record and a case exposure record express different claims. The fictional screen needs two case exposures; neither is inferred from the mechanism register. A prescription-stop event belongs to another register and does not erase existing exposure evidence. Applying a reviewed source correction is an explicit mutation. Real temporal reconciliation would require domain rules and evidence absent from this exercise; source history must preserve what was changed and why.",
+      "examples": [],
+      "related": [
+        "revision",
+        "tense-deontics",
+        "sources"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-mechanism-join",
+      "title": "One shared mechanism, two supplied roles",
+      "category": "studio",
+      "body": "The invented screen joins an inhibitor-role record and a substrate-role record on the same mechanism variable. Two separate variables would allow unrelated mechanisms to satisfy the two sides. The exposure pair must also share the assessment’s person and episode. The result is a flag under this stated relation pattern. It contains no dose, timing, effect size, probability or clinical severity model. A domain reviewer must decide which additional distinctions belong in any real application.",
+      "examples": [],
+      "related": [
+        "variables",
+        "types"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-evidence-limits",
+      "title": "What a screen or aggregate establishes",
+      "category": "studio",
+      "body": "A TRUE flag establishes support under the admitted fictional rule. FALSE under the closed-world profile means no derivation for this query in the supplied project; incomplete inputs can still matter. UNKNOWN and RESOURCE_EXCEEDED retain their own causes. Count and aggregate operations need complete supported enumeration and an appropriate numeric variable. Empty and unavailable collections are different; replacing failure with zero misrepresents the result. Workload totals do not become risk probabilities without an independently justified model and calibration.",
+      "examples": [],
+      "related": [
+        "outcomes",
+        "incomplete-collections",
+        "aggregates",
+        "numeric-compute-boundaries"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-normalization",
+      "title": "Identity is stronger than a display label",
+      "category": "studio",
+      "body": "A reviewed identity assertion says that two terms denote the same entity in the model. It can change joins and counts throughout the knowledge base. Similar spelling, common categories or shared mechanisms do not establish identity. Use an explicit weaker mapping relation when two entities should remain distinct. Keep the mapping’s source and version, test a counterexample before admission and support reversal when the source is corrected. Typed values should not be replaced by their display strings.",
+      "examples": [],
+      "related": [
+        "identity",
+        "types",
+        "sources"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-handoff-scope",
+      "title": "The handoff tuple and revision",
+      "category": "studio",
+      "body": "A handoff record binds a person, episode and report revision. Its currentness marker and review must identify that exact report. Another episode for the same person cannot donate a review, and V1 review does not transfer to V2 automatically. Transition report links, currentness and reviews deliberately; retain earlier sources for audit. Test another person, another episode, an old report and a current report without review.",
+      "examples": [],
+      "related": [
+        "api-application-provenance",
+        "variables",
+        "review-state-contract"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-currentness",
+      "title": "Currentness needs an evidence owner",
+      "category": "studio",
+      "body": "Logical tense, event time, source recording time and a currentness decision are different concepts. A past wrapper does not run a clock, order version names or expire facts. A host can supply a scoped currentness marker under a reviewed policy, invalidate it on correction and retain historical records. Restart recovery must restore acknowledged state before deciding what is current. Automatic scheduling, time arithmetic and latest-event selection require additional explicit application behavior.",
+      "examples": [],
+      "related": [
+        "tense-deontics",
+        "host-journal-recovery",
+        "atomic-changes"
+      ],
+      "links": []
+    },
+    {
+      "id": "studio-provenance-actions",
+      "title": "From retained evidence to an external action",
+      "category": "studio",
+      "body": "A proof cites selected retained assertions. A source label is not an authenticated signature, and a selected proof need not list every alternative support. A host must authenticate writers, bind review to source and case revisions, and admit changes atomically. Hypothetical evidence remains detached until explicitly applied. A decision does not dispatch or complete a task; authorization, operation identity, acknowledgement, retry reconciliation and receipt retention belong to the action layer. Corrected sources should trigger a deliberate review of affected tasks.",
+      "examples": [],
+      "related": [
+        "sources",
+        "proof-scope",
+        "what-if",
+        "agent-action-boundaries",
+        "host-journal-recovery"
+      ],
+      "links": []
+    },
+    {
+      "id": "reasoner-choice",
+      "title": "Choose the reasoning contract",
+      "category": "architecture",
+      "body": "Reasoners expose different semantic and execution contracts. Prolog offers goal-oriented logic programming; SWI-Prolog tabling memoizes answers and handles certain recursive calls by suspending and resuming them. Datalog systems such as Soufflé express relations and rules for analyses over data; check the selected dialect’s extensions and termination conditions. An SMT solver such as Z3 checks satisfiability of formulas over supported theories, which differs from a closed-world query over retained source assertions. These are design alternatives, not interchangeable meanings for TRUE or FALSE. Compare negation, equality, existential generation, numeric theories, update behavior, explanations and resource bounds on the same small requirement. Use Nibli’s actual profile and admission contract when evaluating its fit; no cross-engine benchmark is claimed here.",
+      "examples": [],
+      "related": [
+        "architecture",
+        "adoption",
+        "outcomes",
+        "build-assurance-layers"
+      ],
+      "links": [
+        {
+          "label": "SWI-Prolog tabling contract",
+          "url": "https://www.swi-prolog.org/pldoc/man?section=tabling"
+        },
+        {
+          "label": "Soufflé relations and rules",
+          "url": "https://souffle-lang.github.io/tutorial"
+        },
+        {
+          "label": "Z3 logical modeling",
+          "url": "https://microsoft.github.io/z3guide/docs/logic/intro/"
+        }
+      ]
+    },
+    {
+      "id": "belief-change-contract",
+      "title": "Source withdrawal and belief change",
+      "category": "knowledge",
+      "body": "AGM theory studies contraction and revision of theories under explicit rationality postulates; its partial-meet constructions select among maximal subsets and combine them. That is a different contract from withdrawing a specified source ID. In this engine, removing one source preserves other supports and rebuilds from survivors; a proposition can remain derivable. Removing all direct assertions also need not defeat a still-supported rule. Source replacement does not choose a globally preferred consistent theory for the application. Alternative maintenance designs can retain dependency justifications and update only affected consequences, at the cost of maintaining those dependencies and handling cycles. Choose the required change semantics before comparing speed. The local support-replay experiment measures this engine’s actual behavior; it does not establish AGM postulates or an incremental-maintenance implementation.",
+      "examples": [],
+      "related": [
+        "revision",
+        "atomic-changes",
+        "build-support-replay",
+        "build-typed-store"
+      ],
+      "links": [
+        {
+          "label": "Original AGM partial-meet paper (1985)",
+          "url": "https://fitelson.org/piksi/piksi_22/agm.pdf"
+        },
+        {
+          "label": "Pinned public implementation",
+          "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-reason/src/kb.rs"
+        }
+      ]
+    },
+    {
+      "id": "compiled-vocabulary",
+      "title": "A compiled vocabulary is part of the input contract",
+      "category": "construction",
+      "body": "The pinned lexicon uses committed Rust predicate and compound tables with compile-time validation. English corpus names resolve through those tables; an unknown spelling has no guessed default arity. JSON dictionary data is input to a separate regeneration tool, not a second fallback dictionary loaded by this browser. The public lookup functions expose arity, places, gloss and templates. A provenance lookup can use a source-language identifier without making that identifier a valid KR input. Updating the vocabulary therefore changes a versioned engine input and requires regeneration checks, a new build and regression examples. Interning inside a compilation is a separate optimization; neither mechanism discovers missing domain facts or verifies a supplied meaning.",
+      "examples": [],
+      "related": [
+        "places",
+        "lexical-forms",
+        "tags-compounds",
+        "build-interning"
+      ],
+      "links": [
+        {
+          "label": "Pinned public implementation",
+          "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-lexicon/src/lib.rs"
+        },
+        {
+          "label": "Pinned public implementation",
+          "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-lexicon/src/corpus.rs"
+        }
+      ]
+    },
+    {
+      "id": "reviewed-assessments",
+      "title": "Make an assessment’s criterion visible",
+      "category": "representation",
+      "body": "A word such as fit can name a recorded assessment without giving it a universal objective definition. Bind the subject, purpose and criterion to the statement the reviewer actually made. The fictional mechanism studio defines its fit flag through explicit relation patterns; that does not give the predicate every ordinary-language meaning of suitability or safety. When a criterion changes, revise the rule and review affected sources instead of silently reinterpreting old assertions. An observative with omitted places still carries unspecified values; it does not retrieve the hidden assessor, criterion or event from conversation. Compare an assessment source with a derived flag and explain which interpretation each supports.",
+      "examples": [],
+      "related": [
+        "places",
+        "omitted-arguments",
+        "formalization",
+        "studio-evidence-limits"
+      ],
+      "links": []
+    },
+    {
+      "id": "rule-evaluation-paths",
+      "title": "Match conditions before creating conclusions",
+      "category": "construction",
+      "body": "A condition-side existential is a pattern to satisfy from supported evidence; merely registering that condition does not add an unconditional entity to the domain. A conclusion-side existential can create a dependent witness after the conditions succeed. Keep the condition’s local variables distinct from the universal inputs that determine a generated head witness. Conjunctions require consistent bindings across their flattened conditions. During Boolean evaluation, a definitively FALSE left conjunct can decide an AND without visiting the right branch; a definitively TRUE left disjunct can decide an OR. UNKNOWN is not interchangeable with FALSE for this shortcut. The final proof follows the actual evaluated result; unvisited or failed branches cannot be invented as proof evidence. Inspect execution events for the attempted path and the proof for its retained justification.",
+      "examples": [],
+      "related": [
+        "build-rule-templates",
+        "build-witness-dependencies",
+        "build-proof-sharing",
+        "replay",
+        "outcomes"
+      ],
+      "links": [
+        {
+          "label": "Pinned condition and conclusion extraction",
+          "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-reason/src/rules.rs"
+        },
+        {
+          "label": "Pinned evaluator and Boolean short-circuit contracts",
+          "url": "https://github.com/dhilipsiva/nibli/blob/0440db4233f8a8cffbf81be9654a5e54c1f9c836/nibli-reason/src/reasoning.rs"
         }
       ]
     }

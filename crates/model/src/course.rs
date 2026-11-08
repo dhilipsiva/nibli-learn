@@ -3,7 +3,7 @@ use crate::{Operation, OperationResult, RunProfile, SeedStatement};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-pub const COURSE_SCHEMA: u32 = 4;
+pub const COURSE_SCHEMA: u32 = 5;
 pub const RELEASE_OBJECTIVES: [&str; 7] = [
     "release.one-approval",
     "release.different-build",
@@ -42,7 +42,58 @@ pub struct Lesson {
     pub prerequisites: Vec<String>,
     #[serde(default)]
     pub legacy_release: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub studio: Option<StudioContext>,
     pub activities: Vec<Activity>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StudioContext {
+    pub domain: String,
+    pub scenario: String,
+    pub limits: String,
+    pub review: StudioReview,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case", deny_unknown_fields)]
+pub enum StudioReview {
+    Pending,
+    Reviewed {
+        record_id: String,
+        reviewer_role: String,
+        content_sha256: String,
+    },
+}
+
+impl StudioContext {
+    fn validate(&self) -> Result<(), String> {
+        if [&self.domain, &self.scenario, &self.limits]
+            .iter()
+            .any(|s| s.trim().is_empty() || s.len() > 8192)
+        {
+            return Err("A studio needs bounded domain, scenario and limits text.".into());
+        }
+        if let StudioReview::Reviewed {
+            record_id,
+            reviewer_role,
+            content_sha256,
+        } = &self.review
+            && (!valid_content_id(record_id)
+                || reviewer_role.trim().is_empty()
+                || reviewer_role.len() > 512
+                || content_sha256.len() != 64
+                || !content_sha256
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
+        {
+            return Err(
+                "A reviewed studio needs its review record, role and content digest.".into(),
+            );
+        }
+        Ok(())
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -327,7 +378,7 @@ impl Course {
         self.lesson(lesson)?.activities.iter().find(|a| a.id == id)
     }
     pub fn validate(&self) -> Result<(), String> {
-        if !matches!(self.schema, 2 | 3 | COURSE_SCHEMA)
+        if !matches!(self.schema, 2 | 3 | 4 | COURSE_SCHEMA)
             || self.version == 0
             || self.lessons.is_empty()
             || self.lessons.len() > 128
@@ -337,6 +388,14 @@ impl Course {
         let mut ids = BTreeSet::new();
         let mut activities = BTreeSet::new();
         for lesson in &self.lessons {
+            if (lesson.track == "studio") != lesson.studio.is_some()
+                || (lesson.studio.is_some() && self.schema < 5)
+            {
+                return Err("Studio lessons require schema 5 and explicit review context.".into());
+            }
+            if let Some(studio) = &lesson.studio {
+                studio.validate()?;
+            }
             if !valid_content_id(&lesson.id)
                 || !ids.insert(&lesson.id)
                 || lesson.version == 0
@@ -493,7 +552,7 @@ impl ReferenceLibrary {
             return Err("Reference library exceeds 8 MiB.".into());
         }
         let library: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
-        if !matches!(library.schema, 2 | 3 | COURSE_SCHEMA) || library.version == 0 {
+        if !matches!(library.schema, 2 | 3 | 4 | COURSE_SCHEMA) || library.version == 0 {
             return Err("Unsupported reference version.".into());
         }
         let mut ids = BTreeSet::new();

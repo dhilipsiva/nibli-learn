@@ -76,7 +76,7 @@ test('an explicitly installed companion runs Foundation, Use, Integrate and Buil
   expect(downloaded.installations).toHaveLength(1);
   const installation = downloaded.installations[0];
   expect(installation.complete).toBe(true);
-  expect(installation.content_version).toBe(4);
+  expect(installation.content_version).toBe(5);
   await page.getByRole('button', { name: 'Activate this verified version', exact: true }).click();
   await expect(page.getByText('Installed and verified for offline use.', { exact: true })).toBeVisible();
   expect((await platform(page, '/nibli-learn/', 'offlineStatus')).active.installation_id).toBe(installation.id);
@@ -123,7 +123,7 @@ test('an explicitly installed companion runs Foundation, Use, Integrate and Buil
   expect(records.some(run => run.result.family === 'decision' && run.result.outcome.status === 'FALSE')).toBe(true);
   expect(records.some(run => run.result.family === 'decision' && run.result.outcome.status === 'TRUE')).toBe(true);
   expect(records.some(run => run.result.family === 'aggregated')).toBe(true);
-  expect(records.every(run => run.engine_revision === installation.engine_revision && run.content_version === 4)).toBe(true);
+  expect(records.every(run => run.engine_revision === installation.engine_revision && run.content_version === 5)).toBe(true);
   expect(records.some(run => Array.isArray(run.record.events) && run.record.events.length > 0)).toBe(true);
 
   await offline.getByRole('button', { name: 'Reference', exact: true }).click();
@@ -171,6 +171,18 @@ test('an explicitly installed companion runs Foundation, Use, Integrate and Buil
   await runActivity(offline, 'decision', 'TRUE');
   await offline.getByRole('tab', { name: 'Proof', exact: true }).click();
   await expect(offline.getByRole('heading', { name: 'Proof inspection', exact: true })).toBeVisible();
+
+  for (const id of ['studio.policy-bases', 'studio.evidence-episode', 'studio.handoff-currentness']) {
+    const a = await openActivity(offline, id);
+    await expect(offline.getByTestId('studio-context')).toContainText('domain review pending');
+    await runActivity(offline, a.expected.family, a.expected.status);
+    for (const action of a.actions) {
+      await offline.getByTestId(`action-${action.id}`).click(); await ready(offline);
+      const result = offline.locator('.operation-results').getByTestId('operation-result');
+      await expect(result).toHaveAttribute('data-family', action.expected.family);
+      await expect(result.locator('[data-status]')).toHaveAttribute('data-status', action.expected.status);
+    }
+  }
 
   const fonts = await offline.evaluate(async () => {
     const samples = ['400 16px "IBM Plex Sans"', '400 16px "IBM Plex Mono"', '600 16px "Space Grotesk"'];

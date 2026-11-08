@@ -8,6 +8,7 @@ import sys
 import tarfile
 from build_paths import assert_public_bytes
 from package_labs import PUBLIC_INPUTS
+from studio_review import validate_studios
 
 root = Path(sys.argv[1])
 required = ["index.html", "worker/bootstrap.js", "worker/pkg/nibli_learn_worker.js",
@@ -28,6 +29,9 @@ assert manifest["content"] == {"manifest": "content/manifest.json", "schema": co
                                "version": content["content_version"],
                                "sha256": hashlib.sha256(content_path.read_bytes()).hexdigest()}
 if "--release" in sys.argv:
+    validate_studios(*(json.loads((root / "content" / f"{name}.json").read_text())
+                       for name in ["course", "references", "labs"]),
+                     manifest["engine_identity"], require_reviewed=True)
     assert manifest.get("development") is False, "Development engine snapshots cannot be released"
     assert manifest["app_revision"] != "uncommitted-development"
     assert not manifest["app_dirty"], "Release bundle must be built from a clean app commit"
@@ -70,14 +74,14 @@ catalog = json.loads((root / "offline/catalog.json").read_text())
 assert catalog["schema"] == 1 and catalog["kind"] == "nibli-offline-catalog"
 assert len(catalog["entries"]) == 1
 entry = catalog["entries"][0]
-assert entry["id"] == manifest["runtime_id"] and entry["app_schema"] == 4
+assert entry["id"] == manifest["runtime_id"] and entry["app_schema"] == 5
 for kind in ["runtime", "content"]:
     ref = entry[kind]
     assert ref["url"].startswith("/nibli-learn/offline/")
     path = root / ref["url"].removeprefix("/nibli-learn/")
     assert hashlib.sha256(path.read_bytes()).hexdigest() == ref["sha256"]
     part = json.loads(path.read_text())
-    assert part["app_schema"] == 4
+    assert part["app_schema"] == 5
     assert part["engine_revision"] == manifest["engine_identity"]
     assert part["development"] == entry["development"] == manifest["development"]
     assert part["base_path"].startswith("/nibli-learn/")
@@ -93,7 +97,7 @@ for kind in ["runtime", "content"]:
         for css in (part_root / "assets").glob("*.css"):
             assert "/nibli-learn/assets/" not in css.read_text()
     else:
-        assert part["content_version"] == content["content_version"] == 4
+        assert part["content_version"] == content["content_version"] == 5
         rows = [{key: file[key] for key in ("path", "sha256", "bytes")} for file in sorted(part["files"], key=lambda f: f["path"])]
         assert hashlib.sha256(json.dumps(rows, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest() == part["content_digest"]
 print(f"Bundle verified: {len(actual)} files, /nibli-learn/ mount, actual worker WASM and matching hashes")

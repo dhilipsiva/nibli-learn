@@ -19,6 +19,7 @@ check-web:
 
 check-content:
     python3 scripts/check_content.py
+    python3 scripts/test_studio_review.py
 
 check-labs:
     cargo fmt --manifest-path labs/native/Cargo.toml -- --check

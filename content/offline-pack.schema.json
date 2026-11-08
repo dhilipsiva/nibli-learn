@@ -60,14 +60,16 @@
       "enum": [
         2,
         3,
-        4
+        4,
+        5
       ]
     },
     "app_schema": {
       "enum": [
         2,
         3,
-        4
+        4,
+        5
       ]
     },
     "engine_revision": {

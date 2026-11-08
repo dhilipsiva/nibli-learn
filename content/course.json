@@ -1,6 +1,6 @@
 {
-  "schema": 4,
-  "version": 4,
+  "schema": 5,
+  "version": 5,
   "lessons": [
     {
       "id": "found.prediction-derivation",
@@ -8898,6 +8898,3475 @@
             "Connect a specific claim to observed evidence and one meaningful remaining obligation."
           ],
           "local_lab": null
+        }
+      ]
+    },
+    {
+      "id": "studio.archive-policy",
+      "version": 1,
+      "unit": "S1",
+      "track": "studio",
+      "title": "Review a fictional archive policy",
+      "summary": "Repair scoped permission, withdrawal, reviewed absence and obligations in an invented archive.",
+      "prerequisites": [
+        "use.diagnosing",
+        "integrate.scoped-applications"
+      ],
+      "legacy_release": false,
+      "studio": {
+        "domain": "policy",
+        "scenario": "A fictional civic archive evaluates sharing requests under rules invented for this studio.",
+        "limits": "No jurisdiction or legal instrument is represented. The exercise tests modeling and engine behavior, not legal compliance. A reviewer must assess the framing, omissions and likely misinterpretations before publication.",
+        "review": {
+          "status": "pending"
+        }
+      },
+      "activities": [
+        {
+          "id": "studio.policy-scope",
+          "version": 1,
+          "title": "Keep actor, request and purpose together",
+          "objective": "Repair a permission join without borrowing another request’s approval.",
+          "explanation": "The archive records each request as request, actor, record and purpose. This exercise’s consent criterion requires the named actor and the archive reviewer to approve that same request, for an allowed purpose.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected archive decision"
+            },
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Archive request A"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed research purpose"
+            },
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(ArchiveReviewer, $request) -> ready($request, ConsentBasis).",
+              "source": "Consent criterion"
+            },
+            {
+              "text": "approves(ArchiveReviewer, RequestA).",
+              "source": "Archive review A"
+            },
+            {
+              "text": "approves(Visitor, RequestA).",
+              "source": "Wrong actor approval"
+            },
+            {
+              "text": "approves(Analyst, RequestB).",
+              "source": "Different request approval"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, ConsentBasis)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "matching-actor",
+              "title": "Admit the matching actor approval",
+              "instruction": "Admit the matching actor approval. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(Analyst, RequestA).",
+                  "source": "Matching actor A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "other-request",
+              "title": "Check the other request",
+              "instruction": "Check the other request. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestB, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "other-purpose",
+              "title": "Add a request for an unlisted purpose",
+              "instruction": "Add a request for an unlisted purpose. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(RequestC, Analyst, Ledger9, SalesPurpose).",
+                  "source": "Archive request C"
+                },
+                {
+                  "kind": "assert",
+                  "text": "approves(Analyst, RequestC).",
+                  "source": "Actor C"
+                },
+                {
+                  "kind": "assert",
+                  "text": "approves(ArchiveReviewer, RequestC).",
+                  "source": "Archive C"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestC, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-joins",
+            "variables",
+            "sources"
+          ],
+          "tasks": [
+            "Run with the mismatched approvals.",
+            "Repair only the missing approval, then test a different request and purpose.",
+            "Read the proof’s request and source citations."
+          ],
+          "hints": [
+            "Trace $request through every premise; an approval of the record alone is not one of these premises."
+          ],
+          "solution": "Only RequestA acquires a complete derivation. The wrong actor, different request and unlisted purpose remain counterexamples to a broader permission rule.",
+          "question": {
+            "prompt": "Which tuple must the approval identify?",
+            "choices": [
+              "The actor and request selected by the request record.",
+              "Any actor who has approved this record before.",
+              "Any request with the same actor."
+            ],
+            "correct": 0,
+            "feedback": "Only RequestA acquires a complete derivation. The wrong actor, different request and unlisted purpose remain counterexamples to a broader permission rule."
+          },
+          "self_review": [
+            "Name the four record places and the source that repairs the failed join."
+          ]
+        },
+        {
+          "id": "studio.policy-protected",
+          "version": 1,
+          "title": "Keep the conclusion behind its policy",
+          "objective": "Separate reviewed evidence from a protected permission conclusion.",
+          "explanation": "An application may accept approvals as evidence while refusing direct assertions of its decision predicate. This boundary prevents a pasted answer from bypassing the archive’s written criterion.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected archive decision"
+            },
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Archive request A"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed research purpose"
+            },
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(ArchiveReviewer, $request) -> ready($request, ConsentBasis).",
+              "source": "Consent criterion"
+            },
+            {
+              "text": "approves(ArchiveReviewer, RequestA).",
+              "source": "Archive review A"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, ConsentBasis)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "shortcut",
+              "title": "Try to assert the conclusion",
+              "instruction": "Try to assert the conclusion. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "ready(RequestA, ConsentBasis).",
+                  "source": "Unreviewed shortcut"
+                }
+              ],
+              "operation": null,
+              "expected": {
+                "family": "failed",
+                "stage": "change",
+                "error_class": "reasoning"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "unchanged",
+              "title": "Check the preserved project",
+              "instruction": "Check the preserved project. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "supply-evidence",
+              "title": "Supply the missing reviewed evidence",
+              "instruction": "Supply the missing reviewed evidence. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(Analyst, RequestA).",
+                  "source": "Reviewed actor approval"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-joins",
+            "compile-admission"
+          ],
+          "tasks": [
+            "Attempt the shortcut and inspect its admission error.",
+            "Verify that refusal leaves the original sources intact.",
+            "Repair by supplying the missing evidence."
+          ],
+          "hints": [
+            "An admission refusal occurs before a logical decision can be made for the proposed assertion."
+          ],
+          "solution": "The protected predicate refuses the shortcut atomically. The original missing-premise result remains FALSE until matching approval is supplied. A real host must separately authenticate who may supply that approval.",
+          "question": {
+            "prompt": "What does derived-only enforce?",
+            "choices": [
+              "The person claiming to be a reviewer is authenticated.",
+              "Every admitted rule expresses the right policy.",
+              "The conclusion must come from an admitted rule."
+            ],
+            "correct": 2,
+            "feedback": "The protected predicate refuses the shortcut atomically. The original missing-premise result remains FALSE until matching approval is supplied. A real host must separately authenticate who may supply that approval."
+          },
+          "self_review": [
+            "Separate conclusion protection, author identity and policy correctness."
+          ]
+        },
+        {
+          "id": "studio.policy-bases",
+          "version": 1,
+          "title": "Withdraw one basis without hiding another",
+          "objective": "Trace independent permission bases through an explicit withdrawal.",
+          "explanation": "The invented archive policy has two independent bases. A withdrawal entry defeats the consent basis; the separate mandate basis must be examined on its own terms. The exercise does not define priority between real legal instruments.",
+          "setup": [
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Archive request A"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed purpose"
+            },
+            {
+              "text": "approves(Analyst, RequestA).",
+              "source": "Actor consent"
+            },
+            {
+              "text": "approves(RegisterReviewer, RequestA).",
+              "source": "Reviewed consent register A"
+            },
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(RegisterReviewer, $request) & ~member($request, WithdrawnConsents) -> ready($request, ConsentBasis).",
+              "source": "Consent with withdrawal criterion"
+            },
+            {
+              "text": "all $r: member($r, MandatedRequests) -> ready($r, MandateBasis).",
+              "source": "Independent invented mandate criterion"
+            },
+            {
+              "text": "all $r: ready($r, ConsentBasis) -> ready($r, Share).",
+              "source": "Consent permits sharing"
+            },
+            {
+              "text": "all $r: ready($r, MandateBasis) -> ready($r, Share).",
+              "source": "Mandate permits sharing"
+            },
+            {
+              "text": "member(RequestA, MandatedRequests).",
+              "source": "Mandate A"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, ConsentBasis)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "withdraw-consent",
+              "title": "Record explicit consent withdrawal",
+              "instruction": "Record explicit consent withdrawal. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(RequestA, WithdrawnConsents).",
+                  "source": "Consent withdrawal A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "remaining-basis",
+              "title": "Inspect the remaining sharing basis",
+              "instruction": "Inspect the remaining sharing basis. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "remove-mandate",
+              "title": "Remove the mandate support",
+              "instruction": "Remove the mandate support. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Mandate A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-bases",
+            "negation",
+            "revision"
+          ],
+          "tasks": [
+            "Inspect the consent proof before withdrawal.",
+            "Record withdrawal and query both consent and overall sharing.",
+            "Withdraw the remaining mandate source and explain the final result."
+          ],
+          "hints": [
+            "The two rules supporting Share are alternatives. Negating one premise does not negate every alternative."
+          ],
+          "solution": "Consent ceases to support the request after the explicit withdrawal entry. Sharing still derives through the invented mandate until its support is removed. The final FALSE records non-derivability in this project.",
+          "question": {
+            "prompt": "Why does sharing survive consent withdrawal?",
+            "choices": [
+              "A different admitted basis still supports it.",
+              "The withdrawal entry is ignored.",
+              "Consent can never be withdrawn."
+            ],
+            "correct": 0,
+            "feedback": "Consent ceases to support the request after the explicit withdrawal entry. Sharing still derives through the invented mandate until its support is removed. The final FALSE records non-derivability in this project."
+          },
+          "self_review": [
+            "Identify every surviving basis before announcing that permission has ended."
+          ]
+        },
+        {
+          "id": "studio.policy-support",
+          "version": 1,
+          "title": "Correct evidence without losing its history",
+          "objective": "Distinguish source withdrawal, duplicate support and a withdrawal event.",
+          "explanation": "Two retained sources report the same approval. Removing a faulty source removes that support; it does not assert that the actor withdrew consent. The active knowledge and its retained source history answer different questions.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected archive decision"
+            },
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Archive request A"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed research purpose"
+            },
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(ArchiveReviewer, $request) -> ready($request, ConsentBasis).",
+              "source": "Consent criterion"
+            },
+            {
+              "text": "approves(ArchiveReviewer, RequestA).",
+              "source": "Archive review A"
+            },
+            {
+              "text": "approves(Analyst, RequestA).",
+              "source": "Portal consent copy"
+            },
+            {
+              "text": "approves(Analyst, RequestA).",
+              "source": "Signed consent copy"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, ConsentBasis)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "first-copy",
+              "title": "Withdraw the faulty portal copy",
+              "instruction": "Withdraw the faulty portal copy. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Portal consent copy"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "last-copy",
+              "title": "Withdraw the final supporting copy",
+              "instruction": "Withdraw the final supporting copy. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Signed consent copy"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "event-query",
+              "title": "Ask whether a withdrawal event was supplied",
+              "instruction": "Ask whether a withdrawal event was supplied. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "member(RequestA, WithdrawnConsents)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "record-event",
+              "title": "Record the distinct withdrawal event",
+              "instruction": "Record the distinct withdrawal event. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(RequestA, WithdrawnConsents).",
+                  "source": "Recorded actor withdrawal"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "member(RequestA, WithdrawnConsents)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-bases",
+            "revision",
+            "sources",
+            "belief-change-contract"
+          ],
+          "tasks": [
+            "Inspect both approval sources.",
+            "Remove them one at a time and inspect the retained assertion history.",
+            "Compare absence of support with a supplied withdrawal record."
+          ],
+          "hints": [
+            "A source label describes provenance; it is not a negative assertion when deactivated."
+          ],
+          "solution": "The duplicate keeps approval supported after the first removal. After the second, consent is no longer derivable. Only the separate supplied event establishes membership in WithdrawnConsents.",
+          "question": {
+            "prompt": "What does removal of the last approval source establish?",
+            "choices": [
+              "A complete negative legal determination.",
+              "This project no longer derives that approval.",
+              "The actor necessarily performed a withdrawal."
+            ],
+            "correct": 1,
+            "feedback": "The duplicate keeps approval supported after the first removal. After the second, consent is no longer derivable. Only the separate supplied event establishes membership in WithdrawnConsents."
+          },
+          "self_review": [
+            "Explain how an upstream correction differs from a new policy-relevant event."
+          ]
+        },
+        {
+          "id": "studio.policy-reviewed-absence",
+          "version": 1,
+          "title": "Require a reviewed register before using absence",
+          "objective": "Repair an absence-based decision with positive completeness evidence.",
+          "explanation": "This policy checks a request’s blocker register only after a reviewer attests to its scope. A missing blocker without that review does not satisfy the written criterion. The review marker is supplied evidence whose accuracy and expiry the host must manage.",
+          "setup": [
+            {
+              "text": "member(RequestA, Requests).",
+              "source": "Request roster"
+            },
+            {
+              "text": "all $r: member($r, Requests) & approves(RegisterReviewer, $r) & ~member($r, BlockedRequests) -> ready($r, Share).",
+              "source": "Reviewed-absence sharing criterion"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, Share)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "register-reviewed",
+              "title": "Supply the scoped register review",
+              "instruction": "Supply the scoped register review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(RegisterReviewer, RequestA).",
+                  "source": "Register completeness review"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "blocker",
+              "title": "Add a newly observed blocker",
+              "instruction": "Add a newly observed blocker. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(RequestA, BlockedRequests).",
+                  "source": "New blocker A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "invalidate-review",
+              "title": "Remove stale review and blocker together",
+              "instruction": "Remove stale review and blocker together. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Register completeness review"
+                },
+                {
+                  "kind": "withdraw_source",
+                  "source": "New blocker A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-reviewed-absence",
+            "negation",
+            "closed-domain"
+          ],
+          "tasks": [
+            "Predict the outcome before the completeness marker exists.",
+            "Supply review, then add a blocker.",
+            "Remove the stale review as well as the corrected blocker; check that permission does not rebound."
+          ],
+          "hints": [
+            "The positive review condition must still hold when the negative condition changes."
+          ],
+          "solution": "A supplied review opens the absence test; a blocker defeats it. Removing a stale review keeps the case unresolved at the application level even after the blocker disappears. The engine reports FALSE for this particular permission claim.",
+          "question": {
+            "prompt": "What repair prevents a silent permission rebound?",
+            "choices": [
+              "Rename the permission predicate.",
+              "Withdraw stale completeness evidence with the corrected blocker.",
+              "Treat every missing blocker as reviewed absence."
+            ],
+            "correct": 1,
+            "feedback": "A supplied review opens the absence test; a blocker defeats it. Removing a stale review keeps the case unresolved at the application level even after the blocker disappears. The engine reports FALSE for this particular permission claim."
+          },
+          "self_review": [
+            "State the register scope, review owner and event that invalidates the marker."
+          ]
+        },
+        {
+          "id": "studio.policy-duty",
+          "version": 1,
+          "title": "Repair an overbroad duty",
+          "objective": "Restrict a duty to its intended purpose and separate it from permission and performance.",
+          "explanation": "A weak archive rule creates a review duty for every request concerning a ledger, including an unintended sales request. The supplied policy correction limits that duty to an allowed purpose. Required, permitted and performed reviews remain distinct claims.",
+          "setup": [
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) -> must approves(ArchiveDesk, $request).",
+              "source": "Overbroad archive duty"
+            },
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Research request"
+            },
+            {
+              "text": "record(RequestC, Analyst, Ledger9, SalesPurpose).",
+              "source": "Sales request"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed duty purpose"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "must approves(ArchiveDesk, RequestC)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "scope-duty",
+              "title": "Repair the purpose guard",
+              "instruction": "Repair the purpose guard. Compare the precise wrapper and request identity.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "Overbroad archive duty",
+                  "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) -> must approves(ArchiveDesk, $request).",
+                  "replacement_source": "Purpose-scoped archive duty"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(ArchiveDesk, RequestC)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "intended-duty",
+              "title": "Check the intended research duty",
+              "instruction": "Check the intended research duty. Compare the precise wrapper and request identity.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(ArchiveDesk, RequestA)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "not-performance",
+              "title": "Query actual performance",
+              "instruction": "Query actual performance. Compare the precise wrapper and request identity.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "approves(ArchiveDesk, RequestA)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "not-permission",
+              "title": "Query permission separately",
+              "instruction": "Query permission separately. Compare the precise wrapper and request identity.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "may approves(ArchiveDesk, RequestA)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "permission",
+              "title": "Record the separately supplied permission",
+              "instruction": "Record the separately supplied permission. Compare the precise wrapper and request identity.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "may approves(ArchiveDesk, RequestA).",
+                  "source": "Research review permission"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "may approves(ArchiveDesk, RequestA)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "perform",
+              "title": "Record actual completed review",
+              "instruction": "Record actual completed review. Compare the precise wrapper and request identity.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(ArchiveDesk, RequestA).",
+                  "source": "Completed review A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "approves(ArchiveDesk, RequestA)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "other-purpose",
+              "title": "Check the same ledger’s other request",
+              "instruction": "Check the same ledger’s other request. Compare the precise wrapper and request identity.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "approves(ArchiveDesk, RequestC)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-duties-performance",
+            "tense-deontics",
+            "studio-policy-joins"
+          ],
+          "tasks": [
+            "Expose the unintended sales-request duty and replace the rule with its purpose-scoped correction.",
+            "Query duty, permission and performance separately for RequestA.",
+            "Record the supplied permission and completion without borrowing them for RequestC."
+          ],
+          "hints": [
+            "A purpose guard repairs the broad trigger. The must, may and unmarked predicates retain distinct flavors."
+          ],
+          "solution": "The weak rule incorrectly imposes the modeled duty on RequestC. Adding the purpose guard preserves the intended RequestA duty and removes the unintended one. Neither permission nor performance follows from must in this model; their separate supplied records establish those claims for RequestA only.",
+          "question": {
+            "prompt": "What repairs the overbroad duty?",
+            "choices": [
+              "A source-label change with the same broad rule.",
+              "A guard joining the request to its allowed purpose.",
+              "Assuming a duty automatically proves permission and completion."
+            ],
+            "correct": 1,
+            "feedback": "The weak rule incorrectly imposes the modeled duty on RequestC. Adding the purpose guard preserves the intended RequestA duty and removes the unintended one. Neither permission nor performance follows from must in this model; their separate supplied records establish those claims for RequestA only."
+          },
+          "self_review": [
+            "Explain the wrong-purpose counterexample and distinguish a modeled duty, permission, another party’s right and performed work."
+          ]
+        },
+        {
+          "id": "studio.policy-cycle",
+          "version": 1,
+          "title": "Ground an exception in supplied evidence",
+          "objective": "Repair a circular permission default with a positive exception source.",
+          "explanation": "An exception cannot be defined only as the absence of the decision it defeats. The first rule permits unblocked requests; the proposed reverse default would use missing permission to infer the blocker.",
+          "setup": [
+            {
+              "text": "member(RequestA, Requests).",
+              "source": "Request roster"
+            },
+            {
+              "text": "all $r: member($r, Requests) & ~broken($r) -> ready($r, Share).",
+              "source": "Initial exception criterion"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, Share)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "cycle",
+              "title": "Attempt the circular exception",
+              "instruction": "Attempt the circular exception. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "all $r: member($r, Requests) & ~ready($r, Share) -> broken($r).",
+                  "source": "Circular exception proposal"
+                }
+              ],
+              "operation": null,
+              "expected": {
+                "family": "failed",
+                "stage": "change",
+                "error_class": "reasoning"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "preserved",
+              "title": "Check preserved permission",
+              "instruction": "Check preserved permission. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "positive-exception",
+              "title": "Use an independently reported exception",
+              "instruction": "Use an independently reported exception. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "all $r: member($r, BlockedRequests) -> broken($r).",
+                  "source": "Positive exception criterion"
+                },
+                {
+                  "kind": "assert",
+                  "text": "member(RequestA, BlockedRequests).",
+                  "source": "Scoped exception A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, Share)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "inspect",
+              "title": "Inspect repaired stratification",
+              "instruction": "Inspect repaired stratification. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "inspect",
+                "view": "stratification"
+              },
+              "expected": {
+                "family": "inspection"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-bases",
+            "stratification",
+            "constraints"
+          ],
+          "tasks": [
+            "Attempt the circular rule and inspect the actual refusal.",
+            "Verify atomicity, then ground the exception in a positive source.",
+            "Explain why the repaired rule does not implement automatic rule priority."
+          ],
+          "hints": [
+            "Follow the negative edges between broken and ready."
+          ],
+          "solution": "The negative cycle is refused without changing the committed policy. Positive blocker evidence breaks that cycle and defeats permission. Any intended priority among alternative bases still needs an explicit representation.",
+          "question": {
+            "prompt": "What makes the repaired exception independent?",
+            "choices": [
+              "Its premise comes from supplied blocker evidence.",
+              "The same circular rule has a different source label.",
+              "The exception was inserted after the permission rule."
+            ],
+            "correct": 0,
+            "feedback": "The negative cycle is refused without changing the committed policy. Positive blocker evidence breaks that cycle and defeats permission. Any intended priority among alternative bases still needs an explicit representation."
+          },
+          "self_review": [
+            "Draw the accepted dependency edges and identify the evidence supplier."
+          ]
+        },
+        {
+          "id": "studio.policy-maintenance",
+          "version": 1,
+          "title": "Budget the work of maintaining the policy",
+          "objective": "Plan acquisition and correction costs around a concrete rule change.",
+          "explanation": "The archive now requires a second review for its consent basis. Updating one line is only part of the work: somebody must interpret the policy, acquire approvals, reconcile revoked sources and rerun counterexamples. Use the worksheet to expose those costs.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected archive decision"
+            },
+            {
+              "text": "record(RequestA, Analyst, Ledger9, ResearchPurpose).",
+              "source": "Archive request A"
+            },
+            {
+              "text": "member(ResearchPurpose, AllowedPurposes).",
+              "source": "Allowed research purpose"
+            },
+            {
+              "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(ArchiveReviewer, $request) -> ready($request, ConsentBasis).",
+              "source": "Consent criterion"
+            },
+            {
+              "text": "approves(ArchiveReviewer, RequestA).",
+              "source": "Archive review A"
+            },
+            {
+              "text": "approves(Analyst, RequestA).",
+              "source": "Actor A consent"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(RequestA, ConsentBasis)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "new-policy",
+              "title": "Require an additional independent review",
+              "instruction": "Require an additional independent review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "Consent criterion",
+                  "text": "all $request, $actor, $record, $purpose: record($request, $actor, $record, $purpose) & member($purpose, AllowedPurposes) & approves($actor, $request) & approves(ArchiveReviewer, $request) & approves(SecondReviewer, $request) -> ready($request, ConsentBasis).",
+                  "replacement_source": "Revised consent criterion"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "review-repair",
+              "title": "Supply the newly required review",
+              "instruction": "Supply the newly required review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(SecondReviewer, RequestA).",
+                  "source": "Second reviewed approval A"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(RequestA, ConsentBasis)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-policy-maintenance",
+            "integration-cost-model",
+            "review-capacity",
+            "reasoner-choice"
+          ],
+          "tasks": [
+            "Apply the policy change and identify which existing evidence becomes insufficient.",
+            "Supply the new review and rerun the request.",
+            "Use the worksheet and write a maintenance plan with owners and revision triggers."
+          ],
+          "hints": [
+            "Separate initial interpretation from recurring source review and regression work."
+          ],
+          "solution": "The revised criterion creates a visible evidence gap; supplying the extra review repairs this request. A rollout plan must also identify affected requests, stale approvals, recurring review effort and the counterexamples retained for future changes.",
+          "question": {
+            "prompt": "Which cost belongs in this change estimate?",
+            "choices": [
+              "Interpretation, evidence acquisition, correction and regression work.",
+              "Only CPU time for the final query.",
+              "Only the number of characters changed in the rule."
+            ],
+            "correct": 0,
+            "feedback": "The revised criterion creates a visible evidence gap; supplying the extra review repairs this request. A rollout plan must also identify affected requests, stale approvals, recurring review effort and the counterexamples retained for future changes."
+          },
+          "self_review": [
+            "Record assumptions, maintenance owner, invalidation events and a wrong-purpose regression."
+          ],
+          "cost_worksheet": true
+        }
+      ]
+    },
+    {
+      "id": "studio.mechanism-evidence",
+      "version": 1,
+      "unit": "S2",
+      "track": "studio",
+      "title": "Review fictional mechanism evidence",
+      "summary": "Repair identity, episode, exposure and mechanism joins; interpret incomplete evidence and aggregates.",
+      "prerequisites": [
+        "use.witnesses-counts",
+        "integrate.reviewed-sources"
+      ],
+      "legacy_release": false,
+      "studio": {
+        "domain": "clinical-evidence",
+        "scenario": "All people, compounds, mechanisms and records in this studio are invented. A flag requests review under the exercise’s stated rule.",
+        "limits": "No pharmacological relationship, dose, treatment or patient-risk estimate is supplied. Screen absence does not establish safety. Qualified independent clinical/domain review must assess framing and omitted distinctions before publication.",
+        "review": {
+          "status": "pending"
+        }
+      },
+      "activities": [
+        {
+          "id": "studio.evidence-episode",
+          "version": 1,
+          "title": "Keep one person and episode throughout",
+          "objective": "Repair cross-episode evidence without changing the review rule.",
+          "explanation": "An assessment identifies one person and one episode. The invented screen requires two exposure records and compatible roles on one mechanism for that same episode. A result flags the assessment for review under this exercise’s rule.",
+          "setup": [
+            {
+              "text": "derived_only(\"fit\").",
+              "source": "Protected review flag"
+            },
+            {
+              "text": "all $assessment, $person, $episode, $left, $right, $mechanism: record($assessment, $person, $episode, AssessmentRegister) & record($person, $episode, $left, ExposureRegister) & record($person, $episode, $right, ExposureRegister) & record($left, $mechanism, InhibitorRole, MechanismRegister) & record($right, $mechanism, SubstrateRole, MechanismRegister) -> fit($assessment, ReviewNeeded, MechanismScreen).",
+              "source": "Shared mechanism criterion"
+            },
+            {
+              "text": "record(AssessmentNorth, PersonA, EpisodeNorth, AssessmentRegister).",
+              "source": "Assessment North identity"
+            },
+            {
+              "text": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister).",
+              "source": "Invented Amber mechanism"
+            },
+            {
+              "text": "record(CompoundIndigo, Mechanism7, SubstrateRole, MechanismRegister).",
+              "source": "Invented Indigo mechanism"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundAmber, ExposureRegister).",
+              "source": "Amber exposure North"
+            },
+            {
+              "text": "record(PersonA, EpisodeSouth, CompoundIndigo, ExposureRegister).",
+              "source": "Indigo other episode"
+            },
+            {
+              "text": "record(PersonB, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+              "source": "Indigo other person"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "matching-exposure",
+              "title": "Admit the matching episode exposure",
+              "instruction": "Admit the matching episode exposure. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(PersonA, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+                  "source": "Indigo exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "other-assessment",
+              "title": "Check an unrecorded assessment",
+              "instruction": "Check an unrecorded assessment. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentSouth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-evidence-scope",
+            "variables",
+            "sources",
+            "reviewed-assessments"
+          ],
+          "tasks": [
+            "Run with the other-episode and other-person distractors.",
+            "Supply the missing same-episode record.",
+            "Trace assessment, person and episode through the selected proof."
+          ],
+          "hints": [
+            "A matching person is insufficient when the episode differs."
+          ],
+          "solution": "Only the matching exposure completes AssessmentNorth’s derivation. Neither a shared person nor a shared episode label alone permits combining the distractor records. No unrecorded assessment is flagged.",
+          "question": {
+            "prompt": "Which identities must every exposure match?",
+            "choices": [
+              "Only the person.",
+              "Only the compound name.",
+              "The person and episode belonging to the assessment."
+            ],
+            "correct": 2,
+            "feedback": "Only the matching exposure completes AssessmentNorth’s derivation. Neither a shared person nor a shared episode label alone permits combining the distractor records. No unrecorded assessment is flagged."
+          },
+          "self_review": [
+            "Identify each scope join and one counterexample that fails it."
+          ]
+        },
+        {
+          "id": "studio.evidence-both-exposures",
+          "version": 1,
+          "title": "A mechanism entry is not an exposure",
+          "objective": "Repair the missing exposure premise and test its withdrawal.",
+          "explanation": "The mechanism register describes invented compound roles. It does not state that a person was exposed to either compound. Both exposure premises are separate evidence requirements.",
+          "setup": [
+            {
+              "text": "derived_only(\"fit\").",
+              "source": "Protected review flag"
+            },
+            {
+              "text": "all $assessment, $person, $episode, $left, $right, $mechanism: record($assessment, $person, $episode, AssessmentRegister) & record($person, $episode, $left, ExposureRegister) & record($person, $episode, $right, ExposureRegister) & record($left, $mechanism, InhibitorRole, MechanismRegister) & record($right, $mechanism, SubstrateRole, MechanismRegister) -> fit($assessment, ReviewNeeded, MechanismScreen).",
+              "source": "Shared mechanism criterion"
+            },
+            {
+              "text": "record(AssessmentNorth, PersonA, EpisodeNorth, AssessmentRegister).",
+              "source": "Assessment North identity"
+            },
+            {
+              "text": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister).",
+              "source": "Invented Amber mechanism"
+            },
+            {
+              "text": "record(CompoundIndigo, Mechanism7, SubstrateRole, MechanismRegister).",
+              "source": "Invented Indigo mechanism"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundAmber, ExposureRegister).",
+              "source": "Amber exposure North"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "second-exposure",
+              "title": "Supply the second exposure",
+              "instruction": "Supply the second exposure. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(PersonA, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+                  "source": "Indigo exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "withdraw-first",
+              "title": "Correct the first exposure source",
+              "instruction": "Correct the first exposure source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Amber exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "mechanism-retained",
+              "title": "Check that mechanism knowledge remains",
+              "instruction": "Check that mechanism knowledge remains. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-exposure-evidence",
+            "studio-evidence-scope",
+            "revision"
+          ],
+          "tasks": [
+            "Inspect what the mechanism entries actually assert.",
+            "Add the second exposure, then withdraw the first.",
+            "Verify that removing case evidence does not delete general mechanism data."
+          ],
+          "hints": [
+            "Find the two ExposureRegister premises before considering the mechanism join."
+          ],
+          "solution": "The flag requires both exposures. Withdrawing either breaks this derivation while leaving the mechanism register intact. The absence of the flag does not establish absence of real-world risk.",
+          "question": {
+            "prompt": "Why does the first query lack a derivation?",
+            "choices": [
+              "The engine has estimated a zero probability.",
+              "One required case exposure is missing.",
+              "A mechanism entry proves exposure automatically."
+            ],
+            "correct": 1,
+            "feedback": "The flag requires both exposures. Withdrawing either breaks this derivation while leaving the mechanism register intact. The absence of the flag does not establish absence of real-world risk."
+          },
+          "self_review": [
+            "Separate general mechanism descriptions from case-specific exposure evidence."
+          ]
+        },
+        {
+          "id": "studio.evidence-shared-mechanism",
+          "version": 1,
+          "title": "Join the same mechanism",
+          "objective": "Repair an incorrect mechanism key without combining unrelated paths.",
+          "explanation": "One compound has the invented inhibitor role on Mechanism7; the other has the substrate role on Mechanism8. The rule repeats one mechanism variable, so unrelated mechanism entries do not form this screen’s required pair.",
+          "setup": [
+            {
+              "text": "all $assessment, $person, $episode, $left, $right, $mechanism: record($assessment, $person, $episode, AssessmentRegister) & record($person, $episode, $left, ExposureRegister) & record($person, $episode, $right, ExposureRegister) & record($left, $mechanism, InhibitorRole, MechanismRegister) & record($right, $mechanism, SubstrateRole, MechanismRegister) -> fit($assessment, ReviewNeeded, MechanismScreen).",
+              "source": "Shared mechanism criterion"
+            },
+            {
+              "text": "record(AssessmentNorth, PersonA, EpisodeNorth, AssessmentRegister).",
+              "source": "Assessment North identity"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundAmber, ExposureRegister).",
+              "source": "Amber exposure North"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+              "source": "Indigo exposure North"
+            },
+            {
+              "text": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister).",
+              "source": "Invented Amber mechanism"
+            },
+            {
+              "text": "record(CompoundIndigo, Mechanism8, SubstrateRole, MechanismRegister).",
+              "source": "Mismatched mechanism entry"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "correct-entry",
+              "title": "Replace the incorrect mechanism entry",
+              "instruction": "Replace the incorrect mechanism entry. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "Mismatched mechanism entry",
+                  "text": "record(CompoundIndigo, Mechanism7, SubstrateRole, MechanismRegister).",
+                  "replacement_source": "Reviewed mechanism correction"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "retract-correction",
+              "title": "Withdraw the reviewed correction",
+              "instruction": "Withdraw the reviewed correction. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Reviewed mechanism correction"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-mechanism-join",
+            "variables",
+            "atomic-changes"
+          ],
+          "tasks": [
+            "Predict the mismatched-mechanism result.",
+            "Replace the entry using the supplied fictional correction.",
+            "Withdraw that correction and inspect the remaining support."
+          ],
+          "hints": [
+            "The same $mechanism must satisfy both role records."
+          ],
+          "solution": "The correction creates one shared mechanism and enables the flag. Withdrawal removes that support. A rule with two independent mechanism variables would accept an unintended cross-product.",
+          "question": {
+            "prompt": "What would weaken this screen accidentally?",
+            "choices": [
+              "Repeating the same mechanism variable.",
+              "Keeping a source label for the correction.",
+              "Using independent mechanism variables for the two roles."
+            ],
+            "correct": 2,
+            "feedback": "The correction creates one shared mechanism and enables the flag. Withdrawal removes that support. A rule with two independent mechanism variables would accept an unintended cross-product."
+          },
+          "self_review": [
+            "Explain the counterexample a two-mechanism rule would incorrectly accept."
+          ]
+        },
+        {
+          "id": "studio.evidence-stop-record",
+          "version": 1,
+          "title": "A stop record does not erase exposure evidence",
+          "objective": "Separate a prescription-related event from an explicit exposure correction.",
+          "explanation": "The fictional source feed can report that a prescription was stopped. That event has its own register. The engine does not infer disappearance of a retained exposure from the event’s wording.",
+          "setup": [
+            {
+              "text": "derived_only(\"fit\").",
+              "source": "Protected review flag"
+            },
+            {
+              "text": "all $assessment, $person, $episode, $left, $right, $mechanism: record($assessment, $person, $episode, AssessmentRegister) & record($person, $episode, $left, ExposureRegister) & record($person, $episode, $right, ExposureRegister) & record($left, $mechanism, InhibitorRole, MechanismRegister) & record($right, $mechanism, SubstrateRole, MechanismRegister) -> fit($assessment, ReviewNeeded, MechanismScreen).",
+              "source": "Shared mechanism criterion"
+            },
+            {
+              "text": "record(AssessmentNorth, PersonA, EpisodeNorth, AssessmentRegister).",
+              "source": "Assessment North identity"
+            },
+            {
+              "text": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister).",
+              "source": "Invented Amber mechanism"
+            },
+            {
+              "text": "record(CompoundIndigo, Mechanism7, SubstrateRole, MechanismRegister).",
+              "source": "Invented Indigo mechanism"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundAmber, ExposureRegister).",
+              "source": "Amber exposure North"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+              "source": "Indigo exposure North"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "stop-record",
+              "title": "Add the supplied stop event",
+              "instruction": "Add the supplied stop event. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(PersonA, EpisodeNorth, CompoundAmber, StoppedPrescriptionRegister).",
+                  "source": "Amber prescription stop"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "correct-exposure",
+              "title": "Withdraw the corrected exposure record",
+              "instruction": "Withdraw the corrected exposure record. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Amber exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "fit(AssessmentNorth, ReviewNeeded, MechanismScreen)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "event-preserved",
+              "title": "Inspect the retained stop event",
+              "instruction": "Inspect the retained stop event. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "record(PersonA, EpisodeNorth, CompoundAmber, StoppedPrescriptionRegister)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-exposure-evidence",
+            "tense-deontics",
+            "sources"
+          ],
+          "tasks": [
+            "Add the stop event and predict whether existing exposure support changes.",
+            "Apply the explicit source correction supplied by the exercise.",
+            "Explain what additional temporal/source reconciliation would be required by a real application."
+          ],
+          "hints": [
+            "Different register roles describe different claims, even when the person, episode and compound match."
+          ],
+          "solution": "The stop event alone leaves the flag TRUE. The explicit exposure correction removes one required premise and makes this derivation unavailable. The event remains retained; no pharmacological duration or effect was calculated.",
+          "question": {
+            "prompt": "What removes the old exposure support here?",
+            "choices": [
+              "A mechanism entry that mentions the same compound.",
+              "The explicit correction of its source.",
+              "The presence of the word stopped in another register."
+            ],
+            "correct": 1,
+            "feedback": "The stop event alone leaves the flag TRUE. The explicit exposure correction removes one required premise and makes this derivation unavailable. The event remains retained; no pharmacological duration or effect was calculated."
+          },
+          "self_review": [
+            "Name the source, review authority and temporal scope needed before changing exposure evidence."
+          ]
+        },
+        {
+          "id": "studio.evidence-reviewed-negative",
+          "version": 1,
+          "title": "Do not turn a missing flag into reassurance",
+          "objective": "Gate an absence-based review state on positive completeness evidence.",
+          "explanation": "The invented workflow has a state called ScreenReviewComplete. It requires a reviewer’s scoped completeness marker and no derivable flag under this specific screen. The state says that a bounded review was performed; it makes no broader safety claim.",
+          "setup": [
+            {
+              "text": "derived_only(\"fit\").",
+              "source": "Protected review flag"
+            },
+            {
+              "text": "all $assessment, $person, $episode, $left, $right, $mechanism: record($assessment, $person, $episode, AssessmentRegister) & record($person, $episode, $left, ExposureRegister) & record($person, $episode, $right, ExposureRegister) & record($left, $mechanism, InhibitorRole, MechanismRegister) & record($right, $mechanism, SubstrateRole, MechanismRegister) -> fit($assessment, ReviewNeeded, MechanismScreen).",
+              "source": "Shared mechanism criterion"
+            },
+            {
+              "text": "record(AssessmentNorth, PersonA, EpisodeNorth, AssessmentRegister).",
+              "source": "Assessment North identity"
+            },
+            {
+              "text": "record(CompoundAmber, Mechanism7, InhibitorRole, MechanismRegister).",
+              "source": "Invented Amber mechanism"
+            },
+            {
+              "text": "record(CompoundIndigo, Mechanism7, SubstrateRole, MechanismRegister).",
+              "source": "Invented Indigo mechanism"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, CompoundAmber, ExposureRegister).",
+              "source": "Amber exposure North"
+            },
+            {
+              "text": "all $a: member($a, Assessments) & approves(EvidenceReviewer, $a) & ~fit($a, ReviewNeeded, MechanismScreen) -> ready($a, ScreenReviewComplete).",
+              "source": "Completeness-gated workflow"
+            },
+            {
+              "text": "member(AssessmentNorth, Assessments).",
+              "source": "Assessment roster"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(AssessmentNorth, ScreenReviewComplete)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "review-complete",
+              "title": "Supply the fictional scoped completeness review",
+              "instruction": "Supply the fictional scoped completeness review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(EvidenceReviewer, AssessmentNorth).",
+                  "source": "Completeness review North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(AssessmentNorth, ScreenReviewComplete)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "new-evidence",
+              "title": "Add the late second exposure",
+              "instruction": "Add the late second exposure. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(PersonA, EpisodeNorth, CompoundIndigo, ExposureRegister).",
+                  "source": "Indigo exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(AssessmentNorth, ScreenReviewComplete)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "stale-review",
+              "title": "Withdraw the stale review and corrected late source",
+              "instruction": "Withdraw the stale review and corrected late source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Completeness review North"
+                },
+                {
+                  "kind": "withdraw_source",
+                  "source": "Indigo exposure North"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(AssessmentNorth, ScreenReviewComplete)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-reviewed-absence",
+            "studio-evidence-limits",
+            "negation"
+          ],
+          "tasks": [
+            "Compare a missing flag with an explicit completeness review.",
+            "Observe how late evidence invalidates the workflow result.",
+            "Remove stale completeness support so a correction does not silently restore completion."
+          ],
+          "hints": [
+            "The marker is an application attestation, not knowledge the reasoner can acquire by checking its own missing facts."
+          ],
+          "solution": "The state derives only after the supplied marker and disappears with late flagged evidence. Removing stale review support prevents an automatic rebound. Neither FALSE for the flag nor TRUE for this state is a clinical safety assessment.",
+          "question": {
+            "prompt": "What does ScreenReviewComplete mean in this exercise?",
+            "choices": [
+              "Missing inputs were independently discovered and checked by the engine.",
+              "The declared bounded review conditions are supported.",
+              "No unmodeled concern can exist."
+            ],
+            "correct": 1,
+            "feedback": "The state derives only after the supplied marker and disappears with late flagged evidence. Removing stale review support prevents an automatic rebound. Neither FALSE for the flag nor TRUE for this state is a clinical safety assessment."
+          },
+          "self_review": [
+            "State the completeness scope and the missing distinctions that still require domain judgment."
+          ]
+        },
+        {
+          "id": "studio.evidence-witnesses",
+          "version": 1,
+          "title": "Keep review-task witnesses attached to their assessment",
+          "objective": "Distinguish generated logical witnesses from assigned real tasks.",
+          "explanation": "The rule introduces a computer-shaped placeholder for each assessment and gives it to ReviewDesk. The familiar corpus type lets us inspect witness dependencies; it is not a clinical task ontology. Repeated derivations preserve one assessment’s dependency while another assessment gets its own.",
+          "setup": [
+            {
+              "text": "member(AssessmentNorth, Assessments).",
+              "source": "Assessment North roster"
+            },
+            {
+              "text": "member(AssessmentSouth, Assessments).",
+              "source": "Assessment South roster"
+            },
+            {
+              "text": "all $a: member($a, Assessments) -> gives($a, some computer, ReviewDesk).",
+              "source": "Per-assessment placeholder rule"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": null,
+          "expected": null,
+          "actions": [
+            {
+              "id": "north",
+              "title": "Find the first assessment’s witness",
+              "instruction": "Find the first assessment’s witness. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "find",
+                "claim": "gives(AssessmentNorth, $task, ReviewDesk)."
+              },
+              "expected": {
+                "family": "answers",
+                "empty": false,
+                "count": "1"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "repeat",
+              "title": "Repeat the same dependency",
+              "instruction": "Repeat the same dependency. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "find",
+                "claim": "gives(AssessmentNorth, $task, ReviewDesk)."
+              },
+              "expected": {
+                "family": "answers",
+                "empty": false,
+                "count": "1"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "south",
+              "title": "Inspect the other assessment’s witness",
+              "instruction": "Inspect the other assessment’s witness. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "find",
+                "claim": "gives(AssessmentSouth, $task, ReviewDesk)."
+              },
+              "expected": {
+                "family": "answers",
+                "empty": false,
+                "count": "1"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "both",
+              "title": "Inspect both dependency bindings",
+              "instruction": "Inspect both dependency bindings. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "find",
+                "claim": "gives($assessment, $task, ReviewDesk)."
+              },
+              "expected": {
+                "family": "answers",
+                "empty": false,
+                "count": "2"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "condition-witness",
+              "title": "Use an existing witness as a condition",
+              "instruction": "Admit a rule whose condition searches for an existing placeholder. Compare this with the earlier witness-generating head.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "all $a: gives($a, some computer, ReviewDesk) -> ready($a, PlaceholderRecorded).",
+                  "source": "Existential condition criterion"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(AssessmentNorth, PlaceholderRecorded)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "no-invented-assessment",
+              "title": "Check an unrecorded assessment",
+              "instruction": "The existential condition is not an unconditional seed for an unrecorded assessment.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(UnlistedAssessment, PlaceholderRecorded)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-evidence-scope",
+            "witness-origins",
+            "build-witness-dependencies",
+            "rule-evaluation-paths"
+          ],
+          "tasks": [
+            "Compare the returned typed witness values across repeated and different assessment queries.",
+            "Explain why finding a witness does not assign work in another system.",
+            "Propose a reviewed task ontology and host identifier mapping.",
+            "Use an existing witness in an existential condition, then test an unrecorded assessment."
+          ],
+          "hints": [
+            "A logical placeholder is bound to its generating rule and inputs; its display label is not a durable external identifier."
+          ],
+          "solution": "The two named assessments produce separate dependent witnesses; repeated lookup for one assessment reuses its dependency. A real task needs an application record, an owner and an acknowledged dispatch. The final rule searches for a supported condition-side witness; it does not create support for an unrecorded assessment.",
+          "question": {
+            "prompt": "Which claim follows from the witness result alone?",
+            "choices": [
+              "The rule supports an existential placeholder for this assessment.",
+              "ReviewDesk received a notification.",
+              "A durable task with a portable external ID was created."
+            ],
+            "correct": 0,
+            "feedback": "The two named assessments produce separate dependent witnesses; repeated lookup for one assessment reuses its dependency. A real task needs an application record, an owner and an acknowledged dispatch. The final rule searches for a supported condition-side witness; it does not create support for an unrecorded assessment."
+          },
+          "self_review": [
+            "Explain dependency, display identity and the missing host-side assignment step."
+          ]
+        },
+        {
+          "id": "studio.evidence-aggregates",
+          "version": 1,
+          "title": "Count supplied evidence without inventing risk",
+          "objective": "Distinguish complete inventory results, empty results and unavailable aggregates.",
+          "explanation": "Two invented review records carry workload units, not doses or risk scores. Arithmetic can summarize those units only after enumeration succeeds. A total over names or a partly unresolved collection is unavailable.",
+          "setup": [
+            {
+              "text": "member(ReviewNorth, ReviewRecords).",
+              "source": "North review record"
+            },
+            {
+              "text": "member(ReviewSouth, ReviewRecords).",
+              "source": "South review record"
+            },
+            {
+              "text": "quantity(ReviewNorth, 3).",
+              "source": "North workload units"
+            },
+            {
+              "text": "quantity(ReviewSouth, 5).",
+              "source": "South workload units"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": null,
+          "expected": null,
+          "actions": [
+            {
+              "id": "count",
+              "title": "Count recorded reviews",
+              "instruction": "Count recorded reviews. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "count",
+                "claim": "member($review, ReviewRecords)."
+              },
+              "expected": {
+                "family": "counted",
+                "count": "2"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "sum",
+              "title": "Sum declared workload units",
+              "instruction": "Sum declared workload units. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "aggregate",
+                "claim": "quantity($review, $units).",
+                "variable": "$units",
+                "operator": "sum"
+              },
+              "expected": {
+                "family": "aggregated",
+                "value": 8
+              },
+              "scope": "main"
+            },
+            {
+              "id": "empty",
+              "title": "Inspect an empty complete collection",
+              "instruction": "Inspect an empty complete collection. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "aggregate",
+                "claim": "quantity(UnlistedReview, $units).",
+                "variable": "$units",
+                "operator": "sum"
+              },
+              "expected": {
+                "family": "aggregated",
+                "empty": true
+              },
+              "scope": "main"
+            },
+            {
+              "id": "nonnumeric",
+              "title": "Try to sum review names",
+              "instruction": "Try to sum review names. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "aggregate",
+                "claim": "member($review, ReviewRecords).",
+                "variable": "$review",
+                "operator": "sum"
+              },
+              "expected": {
+                "family": "collection_unavailable",
+                "detail": "non_numeric_value"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "incomplete",
+              "title": "Inspect unresolved numeric filtering",
+              "instruction": "Inspect unresolved numeric filtering. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "find",
+                "claim": "member($review, ReviewRecords) & sum($review, 2, 3)."
+              },
+              "expected": {
+                "family": "collection_unavailable",
+                "detail": "incomplete_enumeration"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-evidence-limits",
+            "aggregates",
+            "incomplete-collections"
+          ],
+          "tasks": [
+            "Run the count and workload total.",
+            "Compare empty, nonnumeric and incomplete outcomes.",
+            "Explain why none of these values is an interaction probability or severity estimate."
+          ],
+          "hints": [
+            "Record what each number measures before choosing an aggregate."
+          ],
+          "solution": "The complete inventory has two records and eight workload units. A complete empty collection has no numeric total here. Nonnumeric or unresolved enumeration is unavailable and cannot be relabeled zero.",
+          "question": {
+            "prompt": "What must accompany a useful numeric result?",
+            "choices": [
+              "A clinical interpretation inferred from any number.",
+              "A zero substituted whenever enumeration fails.",
+              "A defined measure, units, scope and complete supported collection."
+            ],
+            "correct": 2,
+            "feedback": "The complete inventory has two records and eight workload units. A complete empty collection has no numeric total here. Nonnumeric or unresolved enumeration is unavailable and cannot be relabeled zero."
+          },
+          "self_review": [
+            "Keep model scope, numeric representation and any external calibration separate."
+          ]
+        },
+        {
+          "id": "studio.evidence-identity",
+          "version": 1,
+          "title": "Normalize labels without silently merging entities",
+          "objective": "Repair a reviewed identifier mapping while preserving typed identity.",
+          "explanation": "Two labels in the invented inventory refer to the same compound only after the exercise supplies an identity review. Similar labels, related formulations or shared mechanisms would not establish equality. Equality changes matching and counts, so it is a substantive assertion.",
+          "setup": [
+            {
+              "text": "member(CompoundAmber, CompoundRegister).",
+              "source": "Canonical Amber label"
+            },
+            {
+              "text": "member(AmberLegacy, CompoundRegister).",
+              "source": "Legacy Amber label"
+            },
+            {
+              "text": "member(CompoundIndigo, CompoundRegister).",
+              "source": "Indigo label"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": null,
+          "expected": null,
+          "actions": [
+            {
+              "id": "before",
+              "title": "Count distinct supplied identifiers",
+              "instruction": "Count distinct supplied identifiers. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "count",
+                "claim": "member($compound, CompoundRegister)."
+              },
+              "expected": {
+                "family": "counted",
+                "count": "3"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "alias",
+              "title": "Admit the supplied identity review",
+              "instruction": "Admit the supplied identity review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "CompoundAmber = AmberLegacy.",
+                  "source": "Reviewed invented alias mapping"
+                }
+              ],
+              "operation": {
+                "kind": "count",
+                "claim": "member($compound, CompoundRegister)."
+              },
+              "expected": {
+                "family": "counted",
+                "count": "2"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "retract-alias",
+              "title": "Withdraw a disputed mapping",
+              "instruction": "Withdraw a disputed mapping. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Reviewed invented alias mapping"
+                }
+              ],
+              "operation": {
+                "kind": "count",
+                "claim": "member($compound, CompoundRegister)."
+              },
+              "expected": {
+                "family": "counted",
+                "count": "3"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-normalization",
+            "identity",
+            "types",
+            "compiled-vocabulary"
+          ],
+          "tasks": [
+            "Count before and after the supplied identity mapping.",
+            "Withdraw the mapping and inspect the rebuilt results.",
+            "Describe what review would distinguish entity identity from a merely related product or mechanism."
+          ],
+          "hints": [
+            "Equality is stronger than a display alias; use a separate relation when entities must stay distinct."
+          ],
+          "solution": "The supplied identity collapses the two reviewed labels; withdrawing it restores three distinct terms. The experiment establishes engine behavior for invented names, not equivalence of real compounds, formulations or quantities.",
+          "question": {
+            "prompt": "When is equality the right repair?",
+            "choices": [
+              "Whenever two compounds participate in one mechanism.",
+              "When reviewed evidence establishes the same entity in this model.",
+              "Whenever two labels share a word."
+            ],
+            "correct": 1,
+            "feedback": "The supplied identity collapses the two reviewed labels; withdrawing it restores three distinct terms. The experiment establishes engine behavior for invented names, not equivalence of real compounds, formulations or quantities."
+          },
+          "self_review": [
+            "Specify the mapping’s evidence, scope, revision and reversal procedure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio.handoff-evidence",
+      "version": 1,
+      "unit": "S3",
+      "track": "studio",
+      "title": "Coordinate an invented handoff",
+      "summary": "Repair report revisions, currentness, source correction and task evidence through a complete workflow.",
+      "prerequisites": [
+        "integrate.scoped-applications",
+        "studio.mechanism-evidence"
+      ],
+      "legacy_release": false,
+      "studio": {
+        "domain": "care-coordination",
+        "scenario": "This studio follows invented handoff records, report versions and review tasks. It models evidence transitions without directing real care.",
+        "limits": "Temporal labels are not a calendar. A workflow state is not task performance or a care recommendation. Qualified independent review must assess scope, operational assumptions and likely misuse before publication.",
+        "review": {
+          "status": "pending"
+        }
+      },
+      "activities": [
+        {
+          "id": "studio.handoff-scope",
+          "version": 1,
+          "title": "Keep the report and episode together",
+          "objective": "Repair a review that belongs to a different handoff report.",
+          "explanation": "A handoff record binds person, episode and report revision. The workflow requires the review of that exact report and a supplied currentness marker. Another episode for the same person cannot donate its review.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            },
+            {
+              "text": "record(PersonA, EpisodeSouth, ReportSouth, HandoffRegister).",
+              "source": "South handoff report"
+            },
+            {
+              "text": "member(ReportSouth, CurrentReports).",
+              "source": "Current South report"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportSouth).",
+              "source": "South report review"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "matching-review",
+              "title": "Admit the matching North review",
+              "instruction": "Admit the matching North review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(HandoffReviewer, ReportV1).",
+                  "source": "Review of report V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "withdraw-north",
+              "title": "Correct the North review source",
+              "instruction": "Correct the North review source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Review of report V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "south-preserved",
+              "title": "Check the independent South case",
+              "instruction": "Check the independent South case. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeSouth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-handoff-scope",
+            "variables",
+            "api-application-provenance"
+          ],
+          "tasks": [
+            "Identify the other-episode distractor before running.",
+            "Add the exact report review and inspect the proof.",
+            "Withdraw it and verify that the South case remains supported."
+          ],
+          "hints": [
+            "The report identity is repeated in the currentness and approval premises."
+          ],
+          "solution": "The North result needs the North report review. Withdrawing it changes that result while the independent South case remains supported. Sharing a person does not merge the two episodes.",
+          "question": {
+            "prompt": "Which review completes North’s proof?",
+            "choices": [
+              "Any report for PersonA.",
+              "The most recently inserted approval in the database.",
+              "The review of the report linked to EpisodeNorth."
+            ],
+            "correct": 2,
+            "feedback": "The North result needs the North report review. Withdrawing it changes that result while the independent South case remains supported. Sharing a person does not merge the two episodes."
+          },
+          "self_review": [
+            "Trace the person, episode and report identifiers and explain case isolation."
+          ]
+        },
+        {
+          "id": "studio.handoff-currentness",
+          "version": 1,
+          "title": "Replace currentness and review together",
+          "objective": "Prevent an old review from authorizing a new report revision.",
+          "explanation": "Currentness is an explicit source-managed claim. Creating ReportV2 does not make it current automatically, and the review of V1 does not transfer to V2. A revision transition must update the linked record, marker and review deliberately.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportV1).",
+              "source": "Review of report V1"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "new-version",
+              "title": "Replace report and currentness sources",
+              "instruction": "Replace report and currentness sources. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "North handoff report V1",
+                  "text": "record(PersonA, EpisodeNorth, ReportV2, HandoffRegister).",
+                  "replacement_source": "North handoff report V2"
+                },
+                {
+                  "kind": "replace_source",
+                  "source": "Current report V1",
+                  "text": "member(ReportV2, CurrentReports).",
+                  "replacement_source": "Current report V2"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "new-review",
+              "title": "Admit a review of V2",
+              "instruction": "Admit a review of V2. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(HandoffReviewer, ReportV2).",
+                  "source": "Review of report V2"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "expire-marker",
+              "title": "Withdraw stale currentness evidence",
+              "instruction": "Withdraw stale currentness evidence. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Current report V2"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-currentness",
+            "atomic-changes",
+            "review-state-contract"
+          ],
+          "tasks": [
+            "Apply the revision transition and inspect retained V1 sources.",
+            "Supply V2’s own review.",
+            "Invalidate the currentness marker and explain who would own that action."
+          ],
+          "hints": [
+            "A timestamp in a name is only part of a name; the engine has no implicit latest-report policy."
+          ],
+          "solution": "V2 initially lacks a matching review even though V1’s historical review remains. V2’s review repairs the gap, and removal of currentness defeats the workflow state again. The host must decide when a marker becomes stale.",
+          "question": {
+            "prompt": "Why does V1’s review not transfer?",
+            "choices": [
+              "All older sources are automatically deleted.",
+              "The engine compares version-number suffixes and discards them.",
+              "The approval identifies a different report revision."
+            ],
+            "correct": 2,
+            "feedback": "V2 initially lacks a matching review even though V1’s historical review remains. V2’s review repairs the gap, and removal of currentness defeats the workflow state again. The host must decide when a marker becomes stale."
+          },
+          "self_review": [
+            "Specify the atomic transition and the event that invalidates currentness."
+          ]
+        },
+        {
+          "id": "studio.handoff-time",
+          "version": 1,
+          "title": "Separate temporal labels from a clock",
+          "objective": "Preserve a historical observation without inventing present currentness.",
+          "explanation": "A past record is a temporally marked claim. It does not establish an unmarked record, an expiration date or an ordering of reports. The host must supply timestamps and a reviewed policy if those distinctions are needed.",
+          "setup": [
+            {
+              "text": "past record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "Historical handoff report"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportV1).",
+              "source": "Review of report V1"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "historical",
+              "title": "Ask the historical record question",
+              "instruction": "Ask the historical record question. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "past record(PersonA, EpisodeNorth, ReportV1, HandoffRegister)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "current-source",
+              "title": "Supply the separately reviewed unmarked record",
+              "instruction": "Supply the separately reviewed unmarked record. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+                  "source": "Reviewed unmarked report record"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "retain-history",
+              "title": "Withdraw only the unmarked record",
+              "instruction": "Withdraw only the unmarked record. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Reviewed unmarked report record"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "history-remains",
+              "title": "Recheck the historical claim",
+              "instruction": "Recheck the historical claim. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "past record(PersonA, EpisodeNorth, ReportV1, HandoffRegister)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-currentness",
+            "tense-deontics",
+            "events-modifiers"
+          ],
+          "tasks": [
+            "Compare historical and unmarked queries.",
+            "Admit the independently supplied unmarked source.",
+            "Withdraw it without erasing the historical observation."
+          ],
+          "hints": [
+            "Read the temporal wrapper as part of the claim being matched."
+          ],
+          "solution": "The historical record remains supported throughout. Only a separate unmarked record satisfies this workflow rule. No elapsed time, automatic expiry, scheduling or latest-event selection occurred.",
+          "question": {
+            "prompt": "What additional layer would implement timed expiry?",
+            "choices": [
+              "A host clock and an explicit reviewed policy for invalidating evidence.",
+              "A report name ending in V2.",
+              "The past wrapper by itself."
+            ],
+            "correct": 0,
+            "feedback": "The historical record remains supported throughout. Only a separate unmarked record satisfies this workflow rule. No elapsed time, automatic expiry, scheduling or latest-event selection occurred."
+          },
+          "self_review": [
+            "Separate logical tense, event time, recording time and currentness review."
+          ]
+        },
+        {
+          "id": "studio.handoff-performance",
+          "version": 1,
+          "title": "Track an obligation and its completion separately",
+          "objective": "Keep a conditional duty scoped to its task and episode.",
+          "explanation": "A scoped task creates a review obligation only while its episode is in OpenHandoffs. This conditional duty and the evidence of completed work are separate claims. Closing the trigger can end this modeled duty without deleting a completion record.",
+          "setup": [
+            {
+              "text": "record(TaskNorth, PersonA, EpisodeNorth, TaskRegister).",
+              "source": "Task North scope"
+            },
+            {
+              "text": "all $task, $person, $episode: record($task, $person, $episode, TaskRegister) & member($episode, OpenHandoffs) -> must approves(CoordinationDesk, $task).",
+              "source": "Conditional task review duty"
+            },
+            {
+              "text": "all $task, $person, $episode: record($task, $person, $episode, TaskRegister) & approves(CoordinationDesk, $task) -> ready($episode, TaskCompleted).",
+              "source": "Task completion criterion"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, TaskCompleted)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "before-trigger",
+              "title": "Query the duty before its trigger",
+              "instruction": "Query the duty before its trigger. Inspect the actual scoped result.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(CoordinationDesk, TaskNorth)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "wrong-episode",
+              "title": "Open only the other episode",
+              "instruction": "Open only the other episode. Inspect the actual scoped result.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(EpisodeSouth, OpenHandoffs).",
+                  "source": "Open South handoff"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(CoordinationDesk, TaskNorth)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "matching-trigger",
+              "title": "Open the matching episode",
+              "instruction": "Open the matching episode. Inspect the actual scoped result.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(EpisodeNorth, OpenHandoffs).",
+                  "source": "Open North handoff"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(CoordinationDesk, TaskNorth)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "wrong-task",
+              "title": "Record completion of a different task",
+              "instruction": "Record completion of a different task. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(CoordinationDesk, TaskSouth).",
+                  "source": "Other task completion"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, TaskCompleted)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "completion",
+              "title": "Record matching task completion",
+              "instruction": "Record matching task completion. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(CoordinationDesk, TaskNorth).",
+                  "source": "Acknowledged Task North completion"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, TaskCompleted)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "close-trigger",
+              "title": "Close the conditional duty trigger",
+              "instruction": "Close the conditional duty trigger. Inspect the actual scoped result.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Open North handoff"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "must approves(CoordinationDesk, TaskNorth)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "completion-remains",
+              "title": "Check retained performance evidence",
+              "instruction": "Check retained performance evidence. Inspect the actual scoped result.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, TaskCompleted)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-duties-performance",
+            "studio-handoff-scope",
+            "tense-deontics"
+          ],
+          "tasks": [
+            "Query the duty before its trigger, after opening another episode and after opening the matching episode.",
+            "Compare wrong-task and matching-task completion.",
+            "Withdraw the trigger and explain why the completion evidence remains."
+          ],
+          "hints": [
+            "The trigger joins the task’s episode; duty and performance still have different wrappers."
+          ],
+          "solution": "Only the matching open-episode trigger derives the duty. The duty itself does not complete the task; the matching completion record does. Removing the trigger ends this modeled obligation while leaving the acknowledged performance supported.",
+          "question": {
+            "prompt": "What changes TaskCompleted to TRUE?",
+            "choices": [
+              "The existence of a duty alone.",
+              "Completion of any task assigned to the same desk.",
+              "The supplied completion evidence for the scoped task."
+            ],
+            "correct": 2,
+            "feedback": "Only the matching open-episode trigger derives the duty. The duty itself does not complete the task; the matching completion record does. Removing the trigger ends this modeled obligation while leaving the acknowledged performance supported."
+          },
+          "self_review": [
+            "Describe trigger, duty, task assignment, performance and acknowledgement as distinct claims."
+          ]
+        },
+        {
+          "id": "studio.handoff-provenance",
+          "version": 1,
+          "title": "Inspect chosen proof and surviving support",
+          "objective": "Trace duplicates without treating provenance labels as authentication.",
+          "explanation": "Two sources support the report review. A selected proof may cite one route while the assertion registry retains both. The workflow survives the first correction and loses its review support after the second.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportV1).",
+              "source": "Review of report V1"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportV1).",
+              "source": "Independent report review copy"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "one-copy",
+              "title": "Withdraw the first review source",
+              "instruction": "Withdraw the first review source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Review of report V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "last-copy",
+              "title": "Withdraw the second review source",
+              "instruction": "Withdraw the second review source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Independent report review copy"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "registry",
+              "title": "Inspect retained admission sources",
+              "instruction": "Inspect retained admission sources. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "inspect",
+                "view": "admission_registry"
+              },
+              "expected": {
+                "family": "inspection"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-provenance-actions",
+            "revision",
+            "proof-scope"
+          ],
+          "tasks": [
+            "Read the initial proof citations and retained source list.",
+            "Remove support one source at a time.",
+            "Explain why a human-readable source label is not an authenticated signature."
+          ],
+          "hints": [
+            "The proof is a chosen derivation; the retained registry records a broader history."
+          ],
+          "solution": "One surviving source preserves the review. After both are withdrawn, the workflow lacks that premise; retained history still explains the change. Authentication and authority belong to the host’s admission process.",
+          "question": {
+            "prompt": "What does a source citation establish here?",
+            "choices": [
+              "Which retained assertion supported the derivation.",
+              "The real identity and qualifications of its author.",
+              "That the selected proof lists every alternative support."
+            ],
+            "correct": 0,
+            "feedback": "One surviving source preserves the review. After both are withdrawn, the workflow lacks that premise; retained history still explains the change. Authentication and authority belong to the host’s admission process."
+          },
+          "self_review": [
+            "Explain selected proof, complete support inventory and host authentication separately."
+          ]
+        },
+        {
+          "id": "studio.handoff-atomic-correction",
+          "version": 1,
+          "title": "Reject a broken correction without losing the case",
+          "objective": "Recover from a refused replacement while preserving acknowledged evidence.",
+          "explanation": "An upstream correction proposes replacing the review source with a malformed statement. A replacement is one change transaction. Refusal must preserve the acknowledged source instead of leaving the case half-corrected.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            },
+            {
+              "text": "approves(HandoffReviewer, ReportV1).",
+              "source": "Review of report V1"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "TRUE"
+          },
+          "actions": [
+            {
+              "id": "bad-replacement",
+              "title": "Attempt the malformed replacement",
+              "instruction": "Attempt the malformed replacement. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "Review of report V1",
+                  "text": "approves(HandoffReviewer,).",
+                  "replacement_source": "Malformed review correction"
+                }
+              ],
+              "operation": null,
+              "expected": {
+                "family": "failed",
+                "stage": "change"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "still-supported",
+              "title": "Verify the preserved result",
+              "instruction": "Verify the preserved result. Compare the actual result with the preceding observation.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "reviewed-correction",
+              "title": "Replace with the corrected other-report review",
+              "instruction": "Replace with the corrected other-report review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "replace_source",
+                  "source": "Review of report V1",
+                  "text": "approves(HandoffReviewer, ReportV2).",
+                  "replacement_source": "Reviewed correction to V2"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "repair-scope",
+              "title": "Restore a newly reviewed V1 approval",
+              "instruction": "Restore a newly reviewed V1 approval. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(HandoffReviewer, ReportV1).",
+                  "source": "Newly reviewed V1 approval"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-provenance-actions",
+            "atomic-changes",
+            "recovery"
+          ],
+          "tasks": [
+            "Attempt the malformed correction and inspect the refusal.",
+            "Verify the original query and sources remain intact.",
+            "Apply the valid correction, then repair the actual missing V1 premise."
+          ],
+          "hints": [
+            "A syntax failure is an input failure, while a valid correction can legitimately change a later verdict."
+          ],
+          "solution": "The malformed replacement is refused atomically. The valid V2 correction removes V1’s support and makes the original result FALSE. New V1 review evidence repairs the case without hiding the correction history.",
+          "question": {
+            "prompt": "Which change should occur after the malformed replacement?",
+            "choices": [
+              "The old source should be withdrawn anyway.",
+              "The case should become explicitly negative.",
+              "None of its proposed source changes should commit."
+            ],
+            "correct": 2,
+            "feedback": "The malformed replacement is refused atomically. The valid V2 correction removes V1’s support and makes the original result FALSE. New V1 review evidence repairs the case without hiding the correction history."
+          },
+          "self_review": [
+            "Distinguish refusal, acknowledged change, logical outcome and recovery."
+          ]
+        },
+        {
+          "id": "studio.handoff-what-if",
+          "version": 1,
+          "title": "Keep a proposed handoff separate",
+          "objective": "Explore a candidate review without creating operational work.",
+          "explanation": "A detached candidate can answer what would follow from a proposed review. Its TRUE result is evidence about that candidate world. It is neither admitted evidence in the main project nor an instruction sent to a coordination service.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "candidate",
+              "title": "Explore the proposed report review",
+              "instruction": "Keep this candidate detached. Inspect its delta, then recheck the main project before confirming any Apply action.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(HandoffReviewer, ReportV1).",
+                  "source": "Proposed review for candidate"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "hypothetical"
+            },
+            {
+              "id": "main",
+              "title": "Recheck the unmodified main project",
+              "instruction": "Do not apply the candidate before this observation. The main project should still lack its review.",
+              "changes": [],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-provenance-actions",
+            "what-if",
+            "agent-action-boundaries"
+          ],
+          "tasks": [
+            "Explore the proposed evidence in a candidate.",
+            "Inspect its proposed delta and recheck the main project.",
+            "Describe the separate approval and host action needed to turn a proposal into work."
+          ],
+          "hints": [
+            "The candidate has its own scope and revision; reading its proof does not apply its delta."
+          ],
+          "solution": "The candidate derives the workflow state while the main project remains FALSE. Applying evidence would be a separate acknowledged mutation; dispatching a task would be a further host operation with its own authorization and receipt.",
+          "question": {
+            "prompt": "What happened when the candidate returned TRUE?",
+            "choices": [
+              "The proposed state supported the claim in isolation.",
+              "The main project accepted the review.",
+              "A coordination service received and completed the task."
+            ],
+            "correct": 0,
+            "feedback": "The candidate derives the workflow state while the main project remains FALSE. Applying evidence would be a separate acknowledged mutation; dispatching a task would be a further host operation with its own authorization and receipt."
+          },
+          "self_review": [
+            "Distinguish preview, admission, dispatch and acknowledged performance."
+          ]
+        },
+        {
+          "id": "studio.handoff-capstone",
+          "version": 1,
+          "title": "Build the complete handoff contract",
+          "objective": "Repair a workflow while defining its source, action and recovery boundaries.",
+          "explanation": "A complete application needs more than a successful decision. This capstone starts with a current report and no review, admits matching evidence, then invalidates currentness. Use the local application lab to connect source scope, retained journals and case isolation to the browser result.",
+          "setup": [
+            {
+              "text": "derived_only(\"ready\").",
+              "source": "Protected handoff state"
+            },
+            {
+              "text": "all $person, $episode, $report: record($person, $episode, $report, HandoffRegister) & member($report, CurrentReports) & approves(HandoffReviewer, $report) -> ready($episode, ReviewedHandoff).",
+              "source": "Handoff review criterion"
+            },
+            {
+              "text": "record(PersonA, EpisodeNorth, ReportV1, HandoffRegister).",
+              "source": "North handoff report V1"
+            },
+            {
+              "text": "member(ReportV1, CurrentReports).",
+              "source": "Current report V1"
+            }
+          ],
+          "profile": {
+            "id": "browser.standard",
+            "version": 1,
+            "strict": false,
+            "existential_import": false,
+            "materialization": false,
+            "max_chain_depth": 10
+          },
+          "operation": {
+            "kind": "decide",
+            "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+          },
+          "expected": {
+            "family": "decision",
+            "status": "FALSE"
+          },
+          "actions": [
+            {
+              "id": "review",
+              "title": "Admit the reviewed evidence",
+              "instruction": "Admit the reviewed evidence. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "approves(HandoffReviewer, ReportV1).",
+                  "source": "Review of report V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "invalidate",
+              "title": "Invalidate the superseded currentness source",
+              "instruction": "Invalidate the superseded currentness source. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "withdraw_source",
+                  "source": "Current report V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "FALSE"
+              },
+              "scope": "main"
+            },
+            {
+              "id": "recover-currentness",
+              "title": "Admit the supplied fresh currentness review",
+              "instruction": "Admit the supplied fresh currentness review. Compare the actual result with the preceding observation.",
+              "changes": [
+                {
+                  "kind": "assert",
+                  "text": "member(ReportV1, CurrentReports).",
+                  "source": "Fresh currentness review V1"
+                }
+              ],
+              "operation": {
+                "kind": "decide",
+                "claim": "ready(EpisodeNorth, ReviewedHandoff)."
+              },
+              "expected": {
+                "family": "decision",
+                "status": "TRUE"
+              },
+              "scope": "main"
+            }
+          ],
+          "references": [
+            "studio-provenance-actions",
+            "studio-currentness",
+            "api-application-provenance",
+            "host-journal-recovery",
+            "reasoner-choice"
+          ],
+          "tasks": [
+            "Run the full evidence transition and inspect proof citations.",
+            "Run the scoped-application lab and attach its actual report if available.",
+            "Write a contract for review identity, source revision, per-episode storage, task dispatch and restart recovery."
+          ],
+          "hints": [
+            "Make the host reject stale approval before admission and record a task receipt only after acknowledgement."
+          ],
+          "solution": "Matching reviewed evidence completes the workflow; invalidated currentness removes its support; fresh scoped evidence restores it. The application contract must preserve source history, authenticate writers, isolate episodes and reconcile external actions after interruptions. The engine result supplies one decision input.",
+          "question": {
+            "prompt": "What should the host do after a timeout during dispatch?",
+            "choices": [
+              "Assume a TRUE proof means the task completed.",
+              "Repeat every external action without checking prior acknowledgement.",
+              "Reconcile the operation’s identifier and acknowledgement before retrying."
+            ],
+            "correct": 2,
+            "feedback": "Matching reviewed evidence completes the workflow; invalidated currentness removes its support; fresh scoped evidence restores it. The application contract must preserve source history, authenticate writers, isolate episodes and reconcile external actions after interruptions. The engine result supplies one decision input."
+          },
+          "self_review": [
+            "Include revision-bound review, identity and time scope, permission to act, idempotent dispatch, source correction, journal recovery and counterexamples."
+          ],
+          "local_lab": "scoped-application"
         }
       ]
     }

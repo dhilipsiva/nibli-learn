@@ -83,7 +83,7 @@ fn every_authored_engine_observation_and_repair_executes() {
         units,
         [
             "F1", "F2", "F3", "F4", "F5", "F6", "U1", "U2", "U3", "U4", "I1", "I2", "I3", "I4",
-            "B1", "B2", "B3", "B4", "B5"
+            "B1", "B2", "B3", "B4", "B5", "S1", "S2", "S3"
         ]
         .into_iter()
         .collect()
