@@ -46,3 +46,5 @@
 .node-selector { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
 .node-selector input { width: 110px; }
 .compiler-inspector .button-row { margin: 10px 0; }
+
+.studio-context{padding:1rem;margin:1rem 0;border:1px solid var(--line);border-radius:.5rem}.studio-context p{margin:.6rem 0}.studio-context summary{cursor:pointer}.studio-status{font-size:.85rem}

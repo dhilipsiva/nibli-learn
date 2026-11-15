@@ -1,8 +1,8 @@
 # Versioned content and local data
 
-The [content manifest](../content/manifest.json) identifies nineteen available lessons,
-116 stable activities, and the planned specialist studios. Content version 4
-requires application schema 4; the installer also retains support for paired schema-2/3
+The [content manifest](../content/manifest.json) identifies twenty-two lessons and
+140 stable activities, including three private studio drafts. Content version 5
+requires application schema 5; the installer also retains support for paired schema-2/3/4
 runtimes and content. The registry and references are original learning
 material; `just check-content` verifies their IDs, versions, objectives and links.
 The build manifest binds these bytes to the exact application and engine inputs.
@@ -38,7 +38,7 @@ epoch/revision and `aborted` status, with no completed outcome or proof. Hard wo
 replacement may capture no events.
 
 Activity projects count toward the workspace limit. The full current course retains
-110 projects for 116 activities: the seven original release steps share one investigation.
+134 projects for 140 activities: the seven original release steps share one investigation.
 The capacity regression visits every activity in a single browser workspace, verifies
 each durable save, and reloads both the final workspace and the earliest completed
 activity with its original evidence. A model regression also reserves room for all
@@ -66,7 +66,7 @@ main operation. Candidate assertion IDs and profile settings are not transplante
 ## Verified offline pack contract
 
 The [pack schema](../content/offline-pack.schema.json) defines the declarative content
-inventory for application schemas 2, 3 and 4. Schema 3 includes the local-lab catalog;
+inventory for application schemas 2, 3, 4 and 5. Schema 3 includes the local-lab catalog;
 its source-kit download belongs to the matching runtime inventory. The first-party catalog separately pins runtime
 and content manifests by SHA-256; payload inventories exclude their own manifests.
 Content packs contain lessons, references and permitted images, never executable
@@ -114,3 +114,16 @@ activity identities and their versions, adds B1–B5 and six local experiment ty
 and supplies views for captured compiler values. Readers retain schema-2/3 support;
 progress/project/operation schemas remain 2. Imported lab reports keep their original
 kit digest and do not count as matching evidence after the kit changes.
+
+
+Studio content uses paired schema 5 and preserves all 116 earlier activities and
+versions. Each studio declares its invented scenario, scope and review status.
+Pending studios remain private. The release gate requires a human review record ID,
+reviewer role and a matching SHA-256 of the lesson (excluding the review itself),
+its directly referenced entries and labs, and the pinned engine revision. Canonical
+JSON uses sorted keys, compact separators and UTF-8 without ASCII escaping.
+Changes to any covered input invalidate the review. The gate validates declared
+review scope; it does not authenticate reviewers or establish their qualifications.
+The private independent-review process supplies that evidence. Workspace, progress,
+project and operation schemas remain 2; currentness and approval in learner projects
+are separate from a studio's editorial domain review.

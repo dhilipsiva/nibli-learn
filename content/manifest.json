@@ -1,8 +1,8 @@
 {
-  "schema": 4,
+  "schema": 5,
   "kind": "nibli-learn-content-manifest",
-  "content_version": 4,
-  "minimum_app_schema": 4,
+  "content_version": 5,
+  "minimum_app_schema": 5,
   "license": "CC-BY-4.0",
   "registry": "content/course.json",
   "references": "content/references.json",
@@ -30,7 +30,7 @@
     {
       "id": "studio",
       "title": "Specialist studios",
-      "availability": "planned"
+      "availability": "private-review"
     }
   ],
   "foundations": [
@@ -1109,6 +1109,207 @@
           "version": 1,
           "title": "Write a claim that the evidence supports",
           "objective": "Assemble a bounded assurance argument and a next test."
+        }
+      ]
+    },
+    {
+      "id": "studio.archive-policy",
+      "version": 1,
+      "unit": "S1",
+      "track": "studio",
+      "title": "Review a fictional archive policy",
+      "availability": "private-review",
+      "route": "#/lesson/studio.archive-policy/activity/studio.policy-scope",
+      "steps": [
+        {
+          "id": "studio.policy-scope",
+          "version": 1,
+          "title": "Keep actor, request and purpose together",
+          "objective": "Repair a permission join without borrowing another request’s approval.",
+          "number": 1
+        },
+        {
+          "id": "studio.policy-protected",
+          "version": 1,
+          "title": "Keep the conclusion behind its policy",
+          "objective": "Separate reviewed evidence from a protected permission conclusion.",
+          "number": 2
+        },
+        {
+          "id": "studio.policy-bases",
+          "version": 1,
+          "title": "Withdraw one basis without hiding another",
+          "objective": "Trace independent permission bases through an explicit withdrawal.",
+          "number": 3
+        },
+        {
+          "id": "studio.policy-support",
+          "version": 1,
+          "title": "Correct evidence without losing its history",
+          "objective": "Distinguish source withdrawal, duplicate support and a withdrawal event.",
+          "number": 4
+        },
+        {
+          "id": "studio.policy-reviewed-absence",
+          "version": 1,
+          "title": "Require a reviewed register before using absence",
+          "objective": "Repair an absence-based decision with positive completeness evidence.",
+          "number": 5
+        },
+        {
+          "id": "studio.policy-duty",
+          "version": 1,
+          "title": "Repair an overbroad duty",
+          "objective": "Restrict a duty to its intended purpose and separate it from permission and performance.",
+          "number": 6
+        },
+        {
+          "id": "studio.policy-cycle",
+          "version": 1,
+          "title": "Ground an exception in supplied evidence",
+          "objective": "Repair a circular permission default with a positive exception source.",
+          "number": 7
+        },
+        {
+          "id": "studio.policy-maintenance",
+          "version": 1,
+          "title": "Budget the work of maintaining the policy",
+          "objective": "Plan acquisition and correction costs around a concrete rule change.",
+          "number": 8
+        }
+      ]
+    },
+    {
+      "id": "studio.mechanism-evidence",
+      "version": 1,
+      "unit": "S2",
+      "track": "studio",
+      "title": "Review fictional mechanism evidence",
+      "availability": "private-review",
+      "route": "#/lesson/studio.mechanism-evidence/activity/studio.evidence-episode",
+      "steps": [
+        {
+          "id": "studio.evidence-episode",
+          "version": 1,
+          "title": "Keep one person and episode throughout",
+          "objective": "Repair cross-episode evidence without changing the review rule.",
+          "number": 1
+        },
+        {
+          "id": "studio.evidence-both-exposures",
+          "version": 1,
+          "title": "A mechanism entry is not an exposure",
+          "objective": "Repair the missing exposure premise and test its withdrawal.",
+          "number": 2
+        },
+        {
+          "id": "studio.evidence-shared-mechanism",
+          "version": 1,
+          "title": "Join the same mechanism",
+          "objective": "Repair an incorrect mechanism key without combining unrelated paths.",
+          "number": 3
+        },
+        {
+          "id": "studio.evidence-stop-record",
+          "version": 1,
+          "title": "A stop record does not erase exposure evidence",
+          "objective": "Separate a prescription-related event from an explicit exposure correction.",
+          "number": 4
+        },
+        {
+          "id": "studio.evidence-reviewed-negative",
+          "version": 1,
+          "title": "Do not turn a missing flag into reassurance",
+          "objective": "Gate an absence-based review state on positive completeness evidence.",
+          "number": 5
+        },
+        {
+          "id": "studio.evidence-witnesses",
+          "version": 1,
+          "title": "Keep review-task witnesses attached to their assessment",
+          "objective": "Distinguish generated logical witnesses from assigned real tasks.",
+          "number": 6
+        },
+        {
+          "id": "studio.evidence-aggregates",
+          "version": 1,
+          "title": "Count supplied evidence without inventing risk",
+          "objective": "Distinguish complete inventory results, empty results and unavailable aggregates.",
+          "number": 7
+        },
+        {
+          "id": "studio.evidence-identity",
+          "version": 1,
+          "title": "Normalize labels without silently merging entities",
+          "objective": "Repair a reviewed identifier mapping while preserving typed identity.",
+          "number": 8
+        }
+      ]
+    },
+    {
+      "id": "studio.handoff-evidence",
+      "version": 1,
+      "unit": "S3",
+      "track": "studio",
+      "title": "Coordinate an invented handoff",
+      "availability": "private-review",
+      "route": "#/lesson/studio.handoff-evidence/activity/studio.handoff-scope",
+      "steps": [
+        {
+          "id": "studio.handoff-scope",
+          "version": 1,
+          "title": "Keep the report and episode together",
+          "objective": "Repair a review that belongs to a different handoff report.",
+          "number": 1
+        },
+        {
+          "id": "studio.handoff-currentness",
+          "version": 1,
+          "title": "Replace currentness and review together",
+          "objective": "Prevent an old review from authorizing a new report revision.",
+          "number": 2
+        },
+        {
+          "id": "studio.handoff-time",
+          "version": 1,
+          "title": "Separate temporal labels from a clock",
+          "objective": "Preserve a historical observation without inventing present currentness.",
+          "number": 3
+        },
+        {
+          "id": "studio.handoff-performance",
+          "version": 1,
+          "title": "Track an obligation and its completion separately",
+          "objective": "Keep a conditional duty scoped to its task and episode.",
+          "number": 4
+        },
+        {
+          "id": "studio.handoff-provenance",
+          "version": 1,
+          "title": "Inspect chosen proof and surviving support",
+          "objective": "Trace duplicates without treating provenance labels as authentication.",
+          "number": 5
+        },
+        {
+          "id": "studio.handoff-atomic-correction",
+          "version": 1,
+          "title": "Reject a broken correction without losing the case",
+          "objective": "Recover from a refused replacement while preserving acknowledged evidence.",
+          "number": 6
+        },
+        {
+          "id": "studio.handoff-what-if",
+          "version": 1,
+          "title": "Keep a proposed handoff separate",
+          "objective": "Explore a candidate review without creating operational work.",
+          "number": 7
+        },
+        {
+          "id": "studio.handoff-capstone",
+          "version": 1,
+          "title": "Build the complete handoff contract",
+          "objective": "Repair a workflow while defining its source, action and recovery boundaries.",
+          "number": 8
         }
       ]
     }

@@ -11,8 +11,8 @@ async function saved(page){await expect(page.getByRole('button',{name:'Saved on 
 
 test('all course units are navigable and the first learning loop records actual evidence',async({page},testInfo)=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/nibli-learn/#/course');await ready(page);
- for(const unit of ['F1','F2','F3','F4','F5','F6','U1','U2','U3','U4','I1','I2','I3','I4','B1','B2','B3','B4','B5'])await expect(page.getByTestId(`unit-${unit}`)).toBeVisible();
- await expect(page.locator('[data-testid^="activity-"]')).toHaveCount(116);
+ for(const unit of ['F1','F2','F3','F4','F5','F6','U1','U2','U3','U4','I1','I2','I3','I4','B1','B2','B3','B4','B5','S1','S2','S3'])await expect(page.getByTestId(`unit-${unit}`)).toBeVisible();
+ await expect(page.locator('[data-testid^="activity-"]')).toHaveCount(140);
  await page.getByTestId('activity-found.inputs-given').click();await ready(page);
  await page.getByLabel('Your prediction or diagnosis').fill('FALSE: the safety approval is not accepted.');
  await initial(page,'decision','FALSE');await action(page,'admit-approval','decision','TRUE');

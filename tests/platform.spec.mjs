@@ -33,6 +33,10 @@ async function fixture(label, { changedContent = false, version = 2, appSchema =
     course.lessons = course.lessons.filter(lesson => lesson.track !== 'build');
     references.entries = references.entries.filter(entry => !entry.id.startsWith('build-'));
   }
+  if (appSchema < 5) {
+    course.lessons = course.lessons.filter(lesson => lesson.track !== 'studio');
+    references.entries = references.entries.filter(entry => !entry.id.startsWith('studio-'));
+  }
   if (changedContent) course.lessons[0].summary += ' Changed bytes without a content-version bump.';
   const contentPayload = {
     'manifest.json': jsonBytes({ schema: appSchema, kind: 'nibli-learn-content-manifest', content_version: version, minimum_app_schema: appSchema }),
@@ -187,7 +191,7 @@ test('changed bytes at the same content version and future content are refused',
   expect((await call(page, 'installOffline', changed.id, 'changed-content', null)).error.kind).toBe('version_conflict');
   const future = await fixture('future', { version: 3 });
   expect((await call(page, 'installOffline', future.id, 'future-content', null)).error.kind).toBe('incompatible');
-  const unsupported = await fixture('unsupported', { version: 5, appSchema: 5 });
+  const unsupported = await fixture('unsupported', { version: 6, appSchema: 6 });
   expect((await call(page, 'installOffline', unsupported.id, 'unsupported-schema', null)).error.kind).toBe('invalid');
   expect((await ok(page, 'offlineStatus')).active.installation_id).toBe('runtime-a');
 });
@@ -315,5 +319,25 @@ test('schema 4 Build content activates offline and restores schema 3 without rew
   await ok(page, 'undoOffline', '2');
   const restored = await context.newPage(); await restored.goto('/nibli-learn/');
   await expect(restored.locator('#runtime')).toHaveText('Runtime integrate-before-build');
+  expect((await ok(restored, 'loadWorkspace')).data).toEqual(workspace);
+});
+
+test('schema 5 private studios activate offline and roll back to Build without rewriting learner data', async ({ page, context }) => {
+  const previous = await fixture('build-before-studios', { version: 4, appSchema: 4 });
+  await open(page); await register(page); await install(page, previous); await ok(page, 'activateOffline', previous.id, null);
+  const workspace = { schema: 2, progress: { course_version: 4, marker: 'retain exact Build evidence' }, projects: {} };
+  await ok(page, 'saveWorkspace', null, JSON.stringify(workspace), false);
+  const next = await fixture('studios', { version: 5, appSchema: 5 });
+  await install(page, next); await ok(page, 'activateOffline', next.id, '1');
+  await context.setOffline(true);
+  const fresh = await context.newPage(); await fresh.goto('/nibli-learn/');
+  await expect(fresh.locator('#runtime')).toHaveText('Runtime studios');
+  const installed = await ok(fresh, 'installedContent', next.id);
+  expect(installed.course.lessons.filter(l => l.track === 'studio')).toHaveLength(3);
+  expect(installed.course.lessons.filter(l => l.track === 'studio').every(l => l.studio.review.status === 'pending')).toBe(true);
+  expect((await ok(fresh, 'loadWorkspace')).data).toEqual(workspace);
+  await ok(page, 'undoOffline', '2');
+  const restored = await context.newPage(); await restored.goto('/nibli-learn/');
+  await expect(restored.locator('#runtime')).toHaveText('Runtime build-before-studios');
   expect((await ok(restored, 'loadWorkspace')).data).toEqual(workspace);
 });

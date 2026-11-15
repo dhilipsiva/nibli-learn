@@ -1,8 +1,8 @@
 # Nibli Learn
 
 An interactive learning environment for developers learning symbolic and
-neuro-symbolic reasoning. Nineteen original units cover shared foundations,
-using a reasoner and integrating applications and building a reasoner through 116 activities. Executable
+neuro-symbolic reasoning. Twenty-two original units cover shared foundations, using a reasoner, integrating
+applications, building a reasoner and three private specialist studios through 140 activities. Executable
 exercises use Nibli's browser engine; eleven pinned local labs expose native and
 WASI capabilities that the browser cannot run.
 
@@ -10,6 +10,10 @@ The learning loop is predict, change evidence, execute, inspect and repair.
 Execution recordings describe actual operations; proofs describe derivations.
 Neither a FALSE engine result nor an admission refusal implies an incorrect
 learner answer.
+
+This candidate remains private until qualified independent domain reviews are recorded
+for the studios. `python3 scripts/studio_review.py` prints the exact review inventory.
+The `--release` bundle check refuses pending or stale studio reviews.
 
 ## Development
 
@@ -50,7 +54,7 @@ the last committed knowledge.
 
 The versioned [content manifest](content/manifest.json) covers foundations F1–F6
 and Use units U1–U4, Integrate units I1–I4 and Build units B1–B5. Specialist
-studios remain planned. [Data contracts](docs/data-contracts.md) describe versioned progress,
+studios S1–S3 are private review drafts in this candidate. [Data contracts](docs/data-contracts.md) describe versioned progress,
 projects, read-only run archives and verified offline installation. The Local Data
 page provides import previews, backup/undo and recovery from storage conflicts.
 
@@ -69,7 +73,7 @@ storage limits. The five-person learning pilot remains a separate Phase 2 gate;
 automated checks do not establish learner comprehension.
 
 The browser test suite exercises actual WASM and worker messages. Run `just ci-native`
-first: one Build journey imports an actual matching report produced by its native lab. Prototype
+first: Build and studio journeys import actual matching reports produced by native labs. Prototype
 fixtures are not an implementation substitute. CI uploads a verified artifact;
 it does not deploy a website or publish a release.
 
